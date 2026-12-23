@@ -1,0 +1,13 @@
+:root {
+  font-family: 'Inter', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  color: #26344b;
+  background: #f5f7fb;
+  font-synthesis: none;
+  --primary: #4263eb;
+  --primary-hover: #3452d4;
+  --text: #26344b;
+  --muted: #8a95a7;
+  --border: #e9edf3;
+  --surface: #ffffff;
+  --sidebar: #17243d;
+}

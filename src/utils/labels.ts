@@ -1,0 +1,63 @@
+import type { JobStatus } from '../types/wb'
+
+export const jobLabels: Record<JobStatus, string> = {
+  queued: '等待同步',
+  running: '同步中',
+  success: '已完成',
+  failed: '同步失败',
+}
+
+export const statusLabels: Record<string, string> = {
+  waiting: '待交付 WB',
+  sorted: '已分拣',
+  sold: '已签收',
+  canceled: '已取消',
+  canceled_by_client: '买家取消',
+  declined_by_client: '买家取消',
+  defect: '瑕疵退回',
+  ready_for_pickup: '待自提',
+  delivering_by_carrier: '配送中',
+  accepted_by_carrier: '已揽收',
+  sent_to_carrier: '发往承运商',
+  postponed_delivery: '延迟配送',
+}
+
+export const supplierLabels: Record<string, string> = {
+  new: '新订单',
+  confirm: '待打包',
+  complete: '配送中',
+  cancel: '商家取消',
+  cancel_carrier: '承运商取消',
+}
+
+export const historyStatusLabels: Record<string, string> = {
+  ...statusLabels,
+  created: '订单已创建',
+  new: '新订单',
+  assembling: '商家备货中',
+  assembled: '备货完成',
+  on_way_to_delivery_service: '正在交付物流',
+  dispatched_from_wh: '已出库',
+  customs_clearance: '清关中',
+  customs_clearance_completed: '清关完成',
+  departed_from_origin_country: '已离开发货国',
+  arrived_in_destination_country: '已到达目的国',
+  accepted_at_wb_sc: 'WB 分拣中心已接收',
+  arrived_at_wb_sc: '已到达 WB 分拣中心',
+  departed_from_wb_sc: '已离开 WB 分拣中心',
+  arrived_at_pickup_point: '已到达自提点',
+  ready_for_delivery: '待配送',
+  out_for_delivery: '派送中',
+  delivered: '已送达',
+  returned: '已退回',
+  returning: '退回途中',
+  canceled_by_seller: '商家已取消',
+  accepted_by_carrier: '承运商已揽收',
+  sent_to_carrier: '已发往承运商',
+  delivering_by_carrier: '承运商配送中',
+  postponed_delivery: '延迟配送',
+}
+
+export function historyStatusLabel(code?: string | null) {
+  return code ? historyStatusLabels[code] || '其他状态' : '状态未知'
+}

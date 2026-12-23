@@ -1,0 +1,238 @@
+.product-price-filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0 25px 20px;
+}
+.product-price-filters input {
+  width: 105px;
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.product-price-filters select {
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.product-price-filters small {
+  color: #a3afc2;
+  font-size: 10px;
+}
+.filter-label {
+  font-size: 11px;
+  color: #8d9fbb;
+  margin-right: 4px;
+}
+.product-price-cell strong {
+  color: #5878a9;
+  font-size: 11px;
+  font-weight: 600;
+}
+.product-media-gallery {
+  margin-bottom: 22px;
+}
+.media-tabs {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #edf1f7;
+}
+.media-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 0;
+  color: #9aabc4;
+  font-size: 11px;
+  border-bottom: 2px solid transparent;
+}
+.media-tabs button.active {
+  color: #5d7cc2;
+  border-bottom-color: #718fd5;
+}
+.gallery-main {
+  height: 300px;
+  background: #f8fafd;
+  border: 1px solid #edf1f7;
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.gallery-image-button {
+  width: 100%;
+  height: 100%;
+  padding: 15px;
+  cursor: zoom-in;
+}
+.gallery-image-button img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.gallery-arrow {
+  position: absolute;
+  top: 45%;
+  width: 29px;
+  height: 33px;
+  border: 1px solid #e8eef7;
+  background: #ffffffed;
+  border-radius: 6px;
+  color: #8ba0c2;
+  display: grid;
+  place-items: center;
+}
+.gallery-arrow.previous {
+  left: 10px;
+}
+.gallery-arrow.next {
+  right: 10px;
+}
+.gallery-index {
+  position: absolute;
+  bottom: 11px;
+  left: 13px;
+  color: #91a2be;
+  font-size: 10px;
+  padding: 3px 8px;
+  background: #ffffffdf;
+  border-radius: 4px;
+}
+.gallery-expand {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  color: #8da3c3;
+}
+.gallery-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gallery-thumbnails button {
+  width: 53px;
+  height: 61px;
+  padding: 4px;
+  border: 1px solid #e5ebf5;
+  border-radius: 5px;
+  background: white;
+}
+.gallery-thumbnails button.active {
+  border-color: #8ea8e3;
+  box-shadow: 0 0 0 2px #eef3ff;
+}
+.gallery-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.media-caption {
+  font-size: 10px;
+  color: #acb7c9;
+  margin-top: 10px;
+}
+.gallery-empty {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #b1bdd0;
+  background: #f8fafd;
+  border-radius: 8px;
+  gap: 10px;
+  font-size: 11px;
+}
+.product-video video {
+  width: 100%;
+  max-height: 350px;
+  background: #17243d;
+  border-radius: 7px;
+}
+.media-error {
+  font-size: 11px;
+  padding: 13px;
+  background: #fbf7f2;
+  color: #ad957b;
+}
+.image-lightbox {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: #111b2ef5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+}
+.image-lightbox > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.image-lightbox > span {
+  position: absolute;
+  bottom: 20px;
+  color: #bbcae4;
+  font-size: 12px;
+}
+.lightbox-close {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  color: white;
+}
+.lightbox-prev,
+.lightbox-next {
+  position: absolute;
+  top: 48%;
+  color: white;
+}
+.lightbox-prev {
+  left: 18px;
+}
+.lightbox-next {
+  right: 18px;
+}
+@media (max-width: 760px) {
+  .product-price-filters {
+    padding: 0 18px 18px;
+    gap: 8px;
+  }
+  .product-price-filters input {
+    width: 90px;
+  }
+  .gallery-main {
+    height: 240px;
+  }
+  .image-lightbox {
+    padding: 45px;
+  }
+}
+
+.product-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #d8a448;
+  font-weight: 600;
+  font-size: 12px;
+}
+.product-score small {
+  color: #a8b4c5;
+  margin-left: 2px;
+  font-size: 10px;
+  font-weight: 400;
+}
+.rating-preset {
+  color: #9c885f;
+  background: #fbf7ed;
+  border-radius: 5px;
+  font-size: 10px;
+  padding: 6px 9px;
+}
+.rating-filter {
+  margin-top: -5px;
+}

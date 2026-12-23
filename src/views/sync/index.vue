@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { RefreshCw, RotateCcw } from 'lucide-vue-next'
+import { fetchJobs, retryJob } from '../../api/wb'
+import { useWorkspaceStore } from '../../stores/workspace'
+import { useNotification, errorMessage } from '../../composables/useNotification'
+import { formatDate } from '../../utils/format'
+import { jobLabels } from '../../utils/labels'
+import type { SyncJob } from '../../types/wb'
+import EmptyState from '../../components/common/EmptyState.vue'
+
+const workspace = useWorkspaceStore()
+const { selectedStoreId } = storeToRefs(workspace)
+const { notify } = useNotification()
+const jobs = ref<SyncJob[]>([])
+const loading = ref(false)
+const error = ref('')
+const retrying = ref<number | null>(null)
+let timer: ReturnType<typeof setInterval>
+let controller: AbortController | undefined
+let serial = 0
+
+async function load() {
+  controller?.abort()
+  controller = new AbortController()
+  const current = ++serial
+  loading.value = true
+  error.value = ''
+  try {
+    const result = await fetchJobs(
+      selectedStoreId.value ? Number(selectedStoreId.value) : undefined,
+      controller.signal,
+    )
+    if (current === serial) jobs.value = result
+  } catch (cause) {
+    if (!(cause instanceof DOMException && cause.name === 'AbortError') && current === serial)
+      error.value = errorMessage(cause)
+  } finally {
+    if (current === serial) loading.value = false
+  }
+}
+
+async function retry(id: number) {
+  retrying.value = id
+  try {
+    await retryJob(id)
+    notify('任务已重新加入队列，将从上次完成的位置继续')
+    await load()
+    await workspace.refresh()
+  } catch (cause) {
+    notify(errorMessage(cause))
+  } finally {
+    retrying.value = null
+  }
+}
+
+watch(selectedStoreId, load)
+onMounted(() => {
+  void load()
+  timer = setInterval(() => {
+    if (!document.hidden) void load()
+  }, 4000)
+})
+onUnmounted(() => {
+  controller?.abort()
+  clearInterval(timer)
+})
+</script>
+
+<template>
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>同步任务</h2>
+        <p>最近 100 条记录 · 自动更新进度 · 失败后可继续同步</p>
+      </div>
+      <button
+        class="btn"
+        :disabled="loading"
+        @click="load"
+      >
+        <RefreshCw
+          :size="16"
+          :class="{ spin: loading }"
+        />
+        刷新记录
+      </button>
+    </div>
+    <div
+      v-if="error"
+      class="error-banner"
+      role="alert"
+    >
+      {{ error }}
+    </div>
+    <div
+      v-if="jobs.length"
+      class="table-scroll"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>任务</th>
+            <th>所属店铺</th>
+            <th>状态</th>
+            <th>已处理</th>
+            <th>创建 / 完成时间</th>
+            <th class="right">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="job in jobs"
+            :key="job.id"
+          >
+            <td>
+              <strong>
+                {{
+                  job.kind === 'products'
+                    ? '商品同步（含回收站）'
+                    : job.kind === 'ratings'
+                      ? '商品评分同步'
+                      : job.kind === 'finance'
+                        ? '财务明细同步'
+                        : 'FBS 订单同步'
+                }}
+              </strong>
+              <small class="cell-sub">
+                #{{ job.id }} · {{ job.mode === 'incremental' ? '增量更新' : '全量读取' }}
+              </small>
+            </td>
+            <td>
+              <span class="store-chip">{{ workspace.storeName(job.store_id) }}</span>
+            </td>
+            <td>
+              <span :class="['badge', job.status]">
+                <RefreshCw
+                  v-if="job.status === 'running'"
+                  :size="12"
+                  class="spin"
+                />
+                {{ jobLabels[job.status] }}
+              </span>
+              <small
+                v-if="job.error"
+                class="cell-sub failure-detail"
+              >
+                {{ job.error }}
+              </small>
+            </td>
+            <td class="number">{{ job.processed.toLocaleString() }} 条</td>
+            <td class="date-cell">
+              {{ formatDate(job.created_at) }}
+              <small class="cell-sub">
+                {{ job.finished_at ? formatDate(job.finished_at) : '尚未完成' }}
+              </small>
+            </td>
+            <td class="right">
+              <button
+                v-if="job.status === 'failed'"
+                class="text-button"
+                :disabled="retrying === job.id"
+                @click="retry(job.id)"
+              >
+                <RotateCcw :size="14" />
+                重试任务
+              </button>
+              <span
+                v-else
+                class="muted"
+              >
+                —
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <EmptyState
+      v-else-if="!loading && !error"
+      title="尚无同步记录"
+      description="从店铺、商品或订单页面发起同步后，可在这里跟踪进度。"
+    />
+  </section>
+  <div class="info-strip">
+    <span class="info-icon"><RefreshCw :size="18" /></span>
+    <div>
+      <strong>任务不会因关闭页面而停止</strong>
+      <p>
+        同步由后端执行，重复提交同店铺同类任务会复用队列记录。服务意外重启后，未完成任务会在占用到期后继续。
+      </p>
+    </div>
+  </div>
+</template>

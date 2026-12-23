@@ -1,0 +1,207 @@
+.analytics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.analytics-kpis {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 0;
+}
+.stat-icon.green {
+  background: #edf8f3;
+  color: #61a88b;
+}
+.analytics-charts {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 20px;
+}
+.chart-panel svg {
+  width: 100%;
+  height: auto;
+  padding: 0 20px 15px;
+}
+.chart-panel select {
+  padding: 5px 8px;
+  font-size: 10px;
+}
+.chart-label {
+  font-size: 10px;
+  fill: #9ba8bc;
+}
+.distribution-list {
+  padding: 0 25px 25px;
+}
+.distribution-item {
+  margin-bottom: 22px;
+}
+.distribution-item > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 11px;
+}
+.distribution-item span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8291a9;
+}
+.distribution-item i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+.distribution-item small {
+  color: #a4aebd;
+  font-weight: 400;
+  font-size: 10px;
+  margin-left: 8px;
+}
+.distribution-track {
+  height: 5px;
+  background: #f0f3f9;
+  border-radius: 5px;
+}
+.distribution-track span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.currency-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  padding: 0 25px 25px;
+}
+.currency-card {
+  border: 1px solid #e9edf6;
+  background: #fafbff;
+  border-radius: 8px;
+  padding: 18px;
+}
+.currency-card > span {
+  font-size: 10px;
+}
+.currency-card > strong {
+  display: block;
+  font-size: 23px;
+  color: #415881;
+  margin: 9px 0 13px;
+}
+.currency-card p {
+  font-size: 10px;
+  color: #98a4b8;
+}
+.currency-card p b {
+  color: #7393bc;
+  margin-left: 12px;
+  font-weight: 500;
+}
+.currency-card > small {
+  display: block;
+  margin-top: 10px;
+  color: #a0acc0;
+  font-size: 10px;
+}
+.analytics-note {
+  color: #9ba8bc;
+  font-size: 10px;
+  line-height: 1.8;
+  padding: 0 4px;
+}
+.topbar .store-filter {
+  padding: 6px 10px;
+  min-width: 170px;
+}
+@media (max-width: 1100px) {
+  .analytics-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .analytics-charts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .order-filters {
+    padding: 0 18px 18px;
+  }
+  .date-range {
+    flex-wrap: wrap;
+  }
+  .topbar .store-filter {
+    min-width: 135px;
+    max-width: 160px;
+  }
+  .topbar .top-divider,
+  .topbar .avatar {
+    display: none;
+  }
+  .topbar .top-actions {
+    gap: 5px;
+  }
+  .analytics-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+.finance-currency {
+  padding: 0 25px 24px;
+}
+.finance-currency-label {
+  color: #7486a5;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.finance-currency-label small {
+  margin-left: 12px;
+  color: #a2adc0;
+  font-weight: 400;
+  font-size: 10px;
+}
+.finance-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.finance-metric {
+  padding: 20px;
+  border: 1px solid #e7edf7;
+  background: #fafbfe;
+  border-radius: 8px;
+}
+.finance-metric > span {
+  font-size: 11px;
+  color: #8596b3;
+}
+.finance-metric strong {
+  display: block;
+  margin: 10px 0;
+  font-size: 24px;
+  color: #4c6491;
+  overflow-wrap: anywhere;
+}
+.finance-metric.green strong {
+  color: #4c9a7a;
+}
+.finance-metric.orange strong {
+  color: #c2915c;
+}
+.finance-metric small {
+  color: #9caac0;
+  font-size: 10px;
+}
+.finance-empty {
+  padding: 0 25px 25px;
+}
+@media (max-width: 900px) {
+  .finance-metrics {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .finance-metric strong {
+    font-size: 21px;
+  }
+}

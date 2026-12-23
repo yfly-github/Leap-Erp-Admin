@@ -1,0 +1,120 @@
+.stock-count {
+  font-weight: 600;
+  color: #51977c;
+}
+.stock-count.empty {
+  color: #c47e72;
+}
+.order-detail-product {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.order-detail-product > img {
+  width: 75px;
+  height: 100px;
+  object-fit: contain;
+}
+.order-detail-product h2 {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.order-detail-product p {
+  font-size: 10px;
+}
+.orders-table .product-title {
+  max-width: 210px;
+}
+.source-notes {
+  font-size: 11px;
+  color: #ad8d73;
+  padding-left: 20px;
+}
+.order-row-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.history-order-heading h2 {
+  margin: 15px 0 7px;
+}
+.history-order-heading p {
+  font-size: 11px;
+}
+.history-actions {
+  display: flex;
+  gap: 9px;
+  margin: 5px 0 25px;
+}
+.segmented-control {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 7px;
+  background: #f2f5fa;
+  margin: 15px 0 25px;
+}
+.segmented-control button {
+  flex: 1;
+  font-size: 11px;
+  padding: 8px 10px;
+  color: #8e9ab0;
+  border-radius: 5px;
+}
+.segmented-control button.active {
+  color: #5672be;
+  background: white;
+  box-shadow: 0 2px 7px #203c6010;
+}
+.status-timeline {
+  list-style: none;
+  padding: 0 0 0 4px;
+  margin: 0;
+}
+.status-timeline li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 0 0 26px;
+}
+.status-timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: 0;
+  width: 1px;
+  background: #e6ecf7;
+}
+.timeline-dot {
+  width: 9px;
+  height: 9px;
+  background: #8ca1dd;
+  border: 2px solid #e1e8fb;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.status-timeline strong {
+  font-size: 12px;
+}
+.status-timeline p {
+  font-size: 10px;
+  color: #8e9db5;
+  margin-top: 5px;
+}
+.status-timeline time {
+  display: block;
+  font-size: 10px;
+  color: #a5b0c2;
+  margin-top: 7px;
+}
+.history-note {
+  padding: 14px;
+  color: #9ba8bb;
+  background: #f7f9fd;
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: 1.9;
+}
