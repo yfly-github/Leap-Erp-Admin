@@ -1,3 +1,4 @@
+import type { OrderReferenceAmount } from './orderAmounts'
 import type { Reconciliation } from './reconciliation'
 import type {
   SettlementCounts,
@@ -177,13 +178,8 @@ export interface OrderStatistics {
     pending: number
     unknown: number
   }
-  amounts: {
-    currency_code: number | null
-    count: number
-    amount_minor: number
-    sold_amount_minor: number
-    priced_count: number
-  }[]
+  amounts: OrderReferenceAmount[]
+  converted_amounts?: OrderReferenceAmount[]
   daily: { date: string | null; count: number; sold: number; canceled: number }[]
   distribution: { status: string; count: number }[]
   stores: { store_id: number; name: string; count: number; sold: number; canceled: number }[]

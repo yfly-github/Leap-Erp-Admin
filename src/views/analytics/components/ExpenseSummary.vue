@@ -45,7 +45,10 @@ defineEmits<{ unallocated: [] }>()
           查看原始记录
         </button>
       </div>
-      <ExpenseBreakdown :currencies="expenses?.unallocated || []" />
+      <ExpenseBreakdown
+        :currencies="expenses?.unallocated || []"
+        :empty-text="expenses ? '当前已同步的财务明细中，暂无未归属订单的费用。' : undefined"
+      />
       <div class="expense-notes-compact">
         核算说明
         <HelpTooltip

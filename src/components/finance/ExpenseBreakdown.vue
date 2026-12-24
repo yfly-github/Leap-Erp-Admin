@@ -3,7 +3,9 @@ import type { ExpenseCurrency } from '../../types/finance'
 import { formatDecimalAmount } from '../../utils/finance'
 import { expenseMetrics } from '../../utils/expenses'
 
-defineProps<{ currencies: ExpenseCurrency[] }>()
+withDefaults(defineProps<{ currencies: ExpenseCurrency[]; emptyText?: string }>(), {
+  emptyText: '暂无可匹配的已发布费用明细，请先同步财务数据。',
+})
 </script>
 
 <template>
@@ -78,7 +80,7 @@ defineProps<{ currencies: ExpenseCurrency[] }>()
       v-if="!currencies.length"
       class="field-help expense-empty"
     >
-      暂无可匹配的已发布费用明细，请先同步财务数据。
+      {{ emptyText }}
     </p>
   </div>
 </template>

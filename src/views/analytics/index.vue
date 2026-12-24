@@ -206,7 +206,11 @@ async function synchronizeFinance() {
       :expenses="data?.finance.expenses"
       @unallocated="showUnallocated = true"
     />
-    <OrderAmounts :amounts="data?.amounts || []" />
+    <OrderAmounts
+      :amounts="data?.amounts || []"
+      :converted-amounts="data?.converted_amounts || []"
+      :loading="loading"
+    />
     <StoreComparison
       v-if="(data?.stores.length || 0) > 1"
       :stores="data!.stores"
