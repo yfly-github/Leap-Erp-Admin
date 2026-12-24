@@ -208,31 +208,6 @@
   transform: rotate(180deg);
 }
 
-.order-time-toggle {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 2px;
-  padding: 3px;
-  background: #f2f5fb;
-  border: 1px solid #e7edf7;
-  border-radius: 7px;
-}
-.order-time-toggle button {
-  border: 0;
-  border-radius: 4px;
-  padding: 6px 9px;
-  background: transparent;
-  color: #8393ae;
-  font-size: 11px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.order-time-toggle button.active {
-  color: var(--primary);
-  background: #fff;
-  box-shadow: 0 1px 3px #162a4d0b;
-}
-.order-time-toggle button:focus-visible,
 .order-filter-chip:focus-visible,
 .order-filter-clear:focus-visible {
   outline: 2px solid #b6c5ff;

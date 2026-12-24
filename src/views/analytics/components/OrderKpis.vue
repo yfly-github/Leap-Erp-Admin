@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ShoppingBag, Truck, CheckCircle2, XCircle } from 'lucide-vue-next'
+import { ShoppingBag, Truck, CheckCircle2, XCircle, CornerDownLeft } from 'lucide-vue-next'
 import HelpTooltip from '../../../components/common/HelpTooltip.vue'
 import type { OrderStatistics } from '../../../types/wb'
 
@@ -12,14 +12,14 @@ const cards = computed(() => [
     icon: ShoppingBag,
     tone: 'blue',
     caption: '当前店铺与筛选范围',
-    help: '统计已同步的 FBS 组装任务，每个任务算一笔。默认近三个月；不等于 WB 后台开店以来全部订单。',
+    help: '统计已同步的 FBS 组装任务，每个任务算一笔，遵循当前店铺和日期范围；首页默认近 30 天。',
   },
   {
     label: '履约中',
     value: props.summary?.pending,
     icon: Truck,
     tone: 'orange',
-    caption: '尚未签收或取消',
+    caption: '新增、备货与配送',
     help: '包括新增、配货、头程配送、分拣、待自提。不是仅统计 WB 后台的配送中标签。',
   },
   {
@@ -31,12 +31,20 @@ const cards = computed(() => [
     help: '当前 WB 状态为 sold；按所选日期类型归集订单，不等同于财务结算完成。',
   },
   {
-    label: '已取消 / 退回',
+    label: '已取消',
     value: props.summary?.canceled,
     icon: XCircle,
     tone: 'neutral',
     caption: rate(props.summary?.canceled),
-    help: '汇总卖家/系统取消、买家取消、平台标记买家拒收和瑕疵退回。具体原因可在订单列表和状态记录查看。',
+    help: '汇总卖家取消、买家初期取消及承运商取消；买家拒收和瑕疵处理单独统计。取消类型按原始状态码展示，罚款金额按已发布财务明细核对，不根据取消类型推算。',
+  },
+  {
+    label: '拒收 / 退回',
+    value: props.summary?.returned,
+    icon: CornerDownLeft,
+    tone: 'violet',
+    caption: rate(props.summary?.returned),
+    help: '按当前 WB 状态 canceled_by_client（收货时取消/拒收标记）和 defect（瑕疵处理）统计，不代表已确认退回仓库或已完成退款。签收后的财务退款仍以已发布报表核对。',
   },
 ])
 function rate(value?: number) {

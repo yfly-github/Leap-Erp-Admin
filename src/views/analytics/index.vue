@@ -10,6 +10,9 @@ import { useOrderFilterChips } from '../../composables/useOrderFilterChips'
 import OrderFilterChips from '../../components/orders/OrderFilterChips.vue'
 import { formatDate } from '../../utils/format'
 import type { ReconciliationGroup } from '../../types/reconciliation'
+import type { OrderWorkflowKey, OrderWorkflowSummary } from '../../types/orderWorkflow'
+import OrderWorkflowPanel from './components/OrderWorkflowPanel.vue'
+import OrderWorkflowDrawer from './components/OrderWorkflowDrawer.vue'
 import type { PageQuery } from '../../types/wb'
 import BalanceReconciliation from './components/BalanceReconciliation.vue'
 import ReconciliationDrawer from './components/ReconciliationDrawer.vue'
@@ -27,7 +30,7 @@ import OrderAmounts from './components/OrderAmounts.vue'
 import StoreComparison from './components/StoreComparison.vue'
 import ExpenseSummary from './components/ExpenseSummary.vue'
 
-const { filters, data, loading, error, loadedAt, load } = useOrderStatistics()
+const { filters, data, appliedQuery, loading, error, loadedAt, load } = useOrderStatistics()
 const balances = useAccountBalances()
 const { startDate, endDate, timeField, status, supplierStatus } = filters
 const { settlementStatus, netFilter, netCurrency, netMinimum, netMaximum, netSort, rangeApplied } =
@@ -43,14 +46,48 @@ const { notify } = useNotification()
 const financeSubmitting = ref(false)
 const showUnallocated = ref(false)
 const reconciliationTarget = ref<ReconciliationGroup | null>(null)
-const reconciliationQuery = ref<Partial<PageQuery>>({})
+const reconciliationQuery = computed<Partial<PageQuery>>(() => ({ ...appliedQuery.value }))
+const activeReconciliationGroup = computed(() => {
+  const target = reconciliationTarget.value
+  return (
+    data.value?.finance.reconciliation?.groups.find(
+      (item) => item.store_id === target?.store_id && item.currency === target?.currency,
+    ) || target
+  )
+})
 function inspectReconciliation(group: ReconciliationGroup) {
   reconciliationTarget.value = group
-  reconciliationQuery.value = { ...filters.query.value }
 }
 async function refreshAccountMoney() {
   await balances.refresh()
   await load()
+}
+const workflowTarget = ref<{
+  key: OrderWorkflowKey
+  workflow: OrderWorkflowSummary
+  query: Partial<PageQuery>
+  shopName: string
+} | null>(null)
+const allWorkflowOrders = computed(
+  () =>
+    ![
+      'date_from',
+      'date_to',
+      'status',
+      'supplier_status',
+      'settlement_status',
+      'net_filter',
+      'search',
+    ].some((key) => appliedQuery.value[key as keyof PageQuery]),
+)
+function inspectWorkflow(key: OrderWorkflowKey) {
+  if (loading.value || !data.value?.workflow) return
+  workflowTarget.value = {
+    key,
+    workflow: data.value.workflow,
+    query: { ...appliedQuery.value },
+    shopName: workspace.selectedStore?.name || '全部店铺',
+  }
 }
 const total = computed(() => data.value?.summary.total || 0)
 const financeActive = computed(() =>
@@ -174,6 +211,14 @@ async function synchronizeFinance() {
     >
       另有 {{ data.summary.unknown }} 笔状态未知，尚未归入状态分类。
     </p>
+    <OrderWorkflowPanel
+      v-if="data?.workflow"
+      :data="data.workflow"
+      :loading="loading"
+      :all-time="allWorkflowOrders"
+      @inspect="inspectWorkflow"
+      @all="filters.reset"
+    />
     <div class="dashboard-money-grid">
       <AccountBalancePanel
         :accounts="balances.accounts.value"
@@ -222,10 +267,24 @@ async function synchronizeFinance() {
       />
     </p>
   </div>
+  <OrderWorkflowDrawer
+    v-if="workflowTarget"
+    :workflow="workflowTarget.workflow"
+    :initial-group="workflowTarget.key"
+    :query="workflowTarget.query"
+    :shop-name="workflowTarget.shopName"
+    @close="workflowTarget = null"
+  />
   <ReconciliationDrawer
     v-if="reconciliationTarget"
-    :group="reconciliationTarget"
+    :group="activeReconciliationGroup!"
     :query="reconciliationQuery"
+    v-model:start="startDate"
+    v-model:end="endDate"
+    v-model:time-field="timeField"
+    :scope-loading="loading"
+    :scope-error="error"
+    @refresh-scope="load"
     @close="reconciliationTarget = null"
   />
   <ExpenseLedgerDrawer

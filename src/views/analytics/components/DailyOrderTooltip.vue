@@ -1,12 +1,13 @@
 <script setup lang="ts">
 defineProps<{
-  point: { date: string; count: number; sold: number; canceled: number }
-  metric: 'count' | 'sold' | 'canceled'
+  point: { date: string; count: number; sold: number; canceled: number; returned: number }
+  metric: 'count' | 'sold' | 'canceled' | 'returned'
 }>()
 const metrics = [
   { key: 'count', label: '订单总量', color: '#4f6df0' },
   { key: 'sold', label: '已签收', color: '#36a38a' },
-  { key: 'canceled', label: '已取消 / 退回', color: '#a0a9bb' },
+  { key: 'canceled', label: '已取消', color: '#a0a9bb' },
+  { key: 'returned', label: '拒收 / 退回', color: '#9a88c1' },
 ] as const
 </script>
 

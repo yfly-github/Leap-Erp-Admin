@@ -52,6 +52,8 @@ export interface StoreInput {
 }
 
 export interface PageQuery {
+  comparison_group?: import('./orderWorkflow').OrderWorkflowKey
+
   settlement_status?: SettlementStatusFilter
   net_filter?: NetAmountFilter
   net_currency?: string
@@ -149,6 +151,8 @@ export interface OrderCommerce {
 }
 
 export interface OrderStatistics {
+  workflow?: import('./orderWorkflow').OrderWorkflowSummary
+
   settlement_counts?: SettlementCounts
   finance: {
     reconciliation?: Reconciliation
@@ -175,14 +179,22 @@ export interface OrderStatistics {
     total: number
     sold: number
     canceled: number
+    returned: number
     pending: number
     unknown: number
   }
   amounts: OrderReferenceAmount[]
   converted_amounts?: OrderReferenceAmount[]
-  daily: { date: string | null; count: number; sold: number; canceled: number }[]
+  daily: { date: string | null; count: number; sold: number; canceled: number; returned: number }[]
   distribution: { status: string; count: number }[]
-  stores: { store_id: number; name: string; count: number; sold: number; canceled: number }[]
+  stores: {
+    store_id: number
+    name: string
+    count: number
+    sold: number
+    canceled: number
+    returned: number
+  }[]
   timezone_offset: number
 }
 

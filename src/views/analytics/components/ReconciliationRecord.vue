@@ -7,7 +7,9 @@ import { isZeroAmount } from '../../../utils/reconciliation'
 import { settlementAmountTone } from '../../../utils/settlement'
 import ReconciliationMoney from './ReconciliationMoney.vue'
 
-const props = defineProps<{ row: ReconciliationRecord }>()
+const props = withDefaults(defineProps<{ row: ReconciliationRecord; nested?: boolean }>(), {
+  nested: false,
+})
 const tone = computed(() => settlementAmountTone(props.row.net_amount))
 const mainFees = computed(() =>
   props.row.items.filter(
@@ -32,12 +34,15 @@ const icon = computed(() =>
       <span class="recon-record-heading">
         <span class="recon-record-title">
           <strong>{{ row.operation || row.document_type || '财务记账' }}</strong>
-          <span>订单 {{ row.order_id || row.wb_order_id || '未提供' }}</span>
+          <span v-if="!nested">订单 {{ row.order_id || row.wb_order_id || '未提供' }}</span>
         </span>
         <span class="recon-record-meta">
           记账 {{ row.accounting_date?.slice(0, 10) || '未知' }}
-          <i />
-          <span :class="{ unlinked: !row.order_id }">
+          <i v-if="!nested" />
+          <span
+            v-if="!nested"
+            :class="{ unlinked: !row.order_id }"
+          >
             {{ row.order_id ? '已关联订单' : '未关联本地订单' }}
           </span>
         </span>
@@ -73,11 +78,11 @@ const icon = computed(() =>
         </div>
       </div>
       <div
-        v-if="row.article || row.ordered_at || row.reason"
+        v-if="(!nested && (row.article || row.ordered_at)) || row.reason"
         class="recon-record-context"
       >
-        <p v-if="row.article">{{ row.article }}</p>
-        <span v-if="row.ordered_at">下单 {{ formatDate(row.ordered_at) }}</span>
+        <p v-if="!nested && row.article">{{ row.article }}</p>
+        <span v-if="!nested && row.ordered_at">下单 {{ formatDate(row.ordered_at) }}</span>
         <p v-if="row.reason">{{ row.reason }}</p>
       </div>
       <dl

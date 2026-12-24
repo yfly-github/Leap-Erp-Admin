@@ -20,7 +20,8 @@ export function formatReferenceAmount(value: number | null, code: number | null)
 const statuses = [
   { key: 'sold', label: '已签收' },
   { key: 'pending', label: '未签收' },
-  { key: 'canceled', label: '取消 / 退回' },
+  { key: 'canceled', label: '已取消' },
+  { key: 'returned', label: '拒收 / 退回' },
   { key: 'unknown', label: '状态未知' },
 ] as const
 

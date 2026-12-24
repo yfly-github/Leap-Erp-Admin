@@ -3,8 +3,15 @@ import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 const props = withDefaults(
-  defineProps<{ total: number; page: number; size?: number; adjustable?: boolean }>(),
-  { size: 20, adjustable: false },
+  defineProps<{
+    total: number
+    page: number
+    size?: number
+    adjustable?: boolean
+    unit?: string
+    sizeUnit?: string
+  }>(),
+  { size: 20, adjustable: false, unit: '条记录', sizeUnit: '条' },
 )
 const emit = defineEmits<{
   'update:page': [value: number]
@@ -21,7 +28,7 @@ function changeSize(event: Event) {
 
 <template>
   <div class="pagination">
-    <span>共 {{ total.toLocaleString() }} 条记录</span>
+    <span>共 {{ total.toLocaleString() }} {{ unit }}</span>
     <div>
       <label
         v-if="adjustable"
@@ -38,7 +45,7 @@ function changeSize(event: Event) {
             :key="option"
             :value="option"
           >
-            {{ option }} 条
+            {{ option }} {{ sizeUnit }}
           </option>
         </select>
       </label>

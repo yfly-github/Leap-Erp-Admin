@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowRight, CheckCircle2, ChevronDown, CircleAlert, Clock3, Store } from 'lucide-vue-next'
+import { CheckCircle2, ChevronDown, CircleAlert, Clock3, Store } from 'lucide-vue-next'
 import HelpTooltip from '../../../components/common/HelpTooltip.vue'
 import type { ReconciliationGroup } from '../../../types/reconciliation'
 import { formatDate } from '../../../utils/format'
@@ -9,6 +9,10 @@ import { isZeroAmount } from '../../../utils/reconciliation'
 import ReconciliationMoney from './ReconciliationMoney.vue'
 
 const props = defineProps<{ group: ReconciliationGroup }>()
+defineEmits<{ inspectOutside: [] }>()
+const hasOutside = computed(() =>
+  props.group.categories.some((category) => category.key === 'outside'),
+)
 const resolved = computed(() => props.group.status === 'explained')
 const status = computed(() =>
   resolved.value
@@ -55,22 +59,24 @@ function money(value: string | null) {
         {{ status }}
       </span>
     </div>
-    <div class="recon-balance-pair">
-      <div>
-        <span>所选订单核算</span>
-        <ReconciliationMoney
-          :value="group.selected_net"
-          :currency="group.currency"
+    <div class="recon-selected-balance">
+      <span>
+        所选订单核算
+        <HelpTooltip
+          text="当前共用时间范围内已核算订单的结算回款减另扣费用，未扣采购成本。暂无已核算收支表示尚无可纳入的流水，不代表收益为零。完整收支在下方按订单汇总。"
         />
-      </div>
-      <ArrowRight
-        class="recon-balance-arrow"
-        :size="18"
+      </span>
+      <span
+        v-if="group.selected_rows === 0"
+        class="recon-no-posted-income"
+      >
+        暂无已核算收支
+      </span>
+      <ReconciliationMoney
+        v-else
+        :value="group.selected_net"
+        :currency="group.currency"
       />
-      <div>
-        <span>WB 账户余额</span>
-        <strong>{{ money(group.account_balance) }}</strong>
-      </div>
     </div>
     <div class="recon-difference-pair">
       <span>
@@ -95,6 +101,15 @@ function money(value: string | null) {
           :muted="isZeroAmount(group.unexplained_amount)"
         />
       </span>
+      <button
+        v-if="hasOutside"
+        type="button"
+        class="recon-outside-link"
+        aria-label="查看范围外订单收支"
+        @click="$emit('inspectOutside')"
+      >
+        查看范围外订单
+      </button>
     </div>
     <p
       v-if="!resolved"
@@ -103,82 +118,92 @@ function money(value: string | null) {
       {{ group.balance_error || '请先补齐数据或核查差额，再确认是否对平。' }}
     </p>
   </section>
-  <div class="recon-period">
-    <span>报表 {{ group.report_date_from || '未知' }} — {{ group.report_date_to || '未知' }}</span>
-    <span>
-      <Clock3 :size="12" />
-      余额更新 {{ formatDate(group.balance_at) }}
-    </span>
-  </div>
-  <details class="recon-report-check">
+  <details
+    class="recon-verification"
+    :open="!resolved"
+  >
     <summary>
-      <span>账本与 WB 报表核对</span>
-      <span :class="['recon-check-label', { matched: reportsMatch }]">
-        {{ reportsMatch ? '金额一致' : '待核验' }}
+      <span>差额说明与对账依据</span>
+      <span class="recon-verification-hint">
+        <template v-if="group.categories.length">{{ group.categories.length }} 项差额构成</template>
+        <template v-else>{{ reportsMatch ? '报表金额一致' : '查看核验结果' }}</template>
         <ChevronDown :size="14" />
       </span>
     </summary>
-    <dl class="recon-key-values">
-      <dt>全店已同步账本净额</dt>
-      <dd>{{ money(group.ledger_net) }}</dd>
-      <dt>WB 报表应付合计</dt>
-      <dd>{{ money(group.report_net) }}</dd>
-      <dt>报表减明细差额</dt>
-      <dd>{{ money(group.report_difference) }}</dd>
-    </dl>
-    <p
-      v-if="group.report_missing_count || group.report_mismatched_count"
-      class="recon-hint"
-    >
-      {{ group.report_missing_count || 0 }} 份报表待补明细，{{
-        group.report_mismatched_count || 0
-      }}
-      份报表金额存在差异。
-    </p>
-  </details>
-  <section
-    v-if="group.categories.length"
-    class="recon-differences"
-  >
-    <h3>
-      差额构成
-      <HelpTooltip
-        text="范围外与未关联收支单独列出，保留其原始订单和报表记录，不重复计入所选订单金额。"
-      />
-    </h3>
-    <article
-      v-for="category in group.categories"
-      :key="category.key"
-      class="recon-difference-card"
-    >
-      <div class="recon-category-heading">
-        <strong>{{ category.label }}</strong>
-        <ReconciliationMoney
-          :value="category.net_amount"
-          :currency="group.currency"
-        />
-      </div>
-      <p>{{ category.order_references }} 笔订单参考 · {{ category.rows }} 条财务明细</p>
-      <div class="recon-category-metrics">
-        <div>
-          <span>商品结算回款</span>
-          <ReconciliationMoney
-            :value="category.payout_amount"
-            :currency="group.currency"
-          />
-        </div>
-        <div
-          v-for="item in deductions"
-          :key="item.key"
+    <div class="recon-verification-body">
+      <section
+        v-if="group.categories.length"
+        class="recon-differences"
+      >
+        <article
+          v-for="category in group.categories"
+          :key="category.key"
+          class="recon-difference-card"
         >
-          <span>{{ item.label }}</span>
-          <ReconciliationMoney
-            :value="category[item.key]"
-            :currency="group.currency"
-            deduction
-          />
-        </div>
+          <div class="recon-category-heading">
+            <strong>{{ category.label }}</strong>
+            <ReconciliationMoney
+              :value="category.net_amount"
+              :currency="group.currency"
+            />
+          </div>
+          <p>{{ category.order_references }} 笔订单参考 · {{ category.rows }} 条财务明细</p>
+          <div class="recon-category-metrics">
+            <div>
+              <span>商品结算回款</span>
+              <ReconciliationMoney
+                :value="category.payout_amount"
+                :currency="group.currency"
+              />
+            </div>
+            <div
+              v-for="item in deductions"
+              :key="item.key"
+            >
+              <span>{{ item.label }}</span>
+              <ReconciliationMoney
+                :value="category[item.key]"
+                :currency="group.currency"
+                deduction
+              />
+            </div>
+          </div>
+        </article>
+      </section>
+      <div class="recon-verification-title">
+        <span>账本与 WB 报表核对</span>
+        <span :class="['recon-check-label', { matched: reportsMatch }]">
+          {{ reportsMatch ? '金额一致' : '待核验' }}
+        </span>
       </div>
-    </article>
-  </section>
+      <dl class="recon-key-values">
+        <dt>WB 当前余额</dt>
+        <dd>{{ money(group.account_balance) }}</dd>
+        <dt>全店已同步账本净额</dt>
+        <dd>{{ money(group.ledger_net) }}</dd>
+        <dt>WB 报表应付合计</dt>
+        <dd>{{ money(group.report_net) }}</dd>
+        <dt>报表减明细差额</dt>
+        <dd>{{ money(group.report_difference) }}</dd>
+      </dl>
+      <p
+        v-if="group.report_missing_count || group.report_mismatched_count"
+        class="recon-hint"
+      >
+        {{ group.report_missing_count || 0 }} 份报表待补明细，{{
+          group.report_mismatched_count || 0
+        }}
+        份报表金额存在差异。
+      </p>
+      <div class="recon-period">
+        <span>
+          报表 {{ group.report_date_from || '未知' }} — {{ group.report_date_to || '未知' }}
+        </span>
+        <span>
+          <Clock3 :size="12" />
+          余额更新 {{ formatDate(group.balance_at) }}
+        </span>
+      </div>
+    </div>
+  </details>
 </template>

@@ -19,9 +19,12 @@ const original = {
   pending_count: 16,
   pending_priced_count: 16,
   pending_amount_minor: 1687000,
-  canceled_count: 12,
-  canceled_priced_count: 12,
-  canceled_amount_minor: 1248700,
+  canceled_count: 11,
+  canceled_priced_count: 11,
+  canceled_amount_minor: 1166600,
+  returned_count: 1,
+  returned_priced_count: 1,
+  returned_amount_minor: 82100,
   unknown_count: 0,
   unknown_priced_count: 0,
   unknown_amount_minor: 0,
@@ -32,7 +35,8 @@ const converted = {
   amount_minor: 390794,
   sold_amount_minor: 164300,
   pending_amount_minor: 129882,
-  canceled_amount_minor: 96612,
+  canceled_amount_minor: 90243,
+  returned_amount_minor: 6369,
 }
 function mount(props: object) {
   host = document.createElement('div')
@@ -47,14 +51,15 @@ test('reference prices default to WB seller currency, show canceled orders separ
   expect(view.querySelector('strong')?.textContent).toBe('CNY 3,907.94')
   expect(view.querySelector('[data-status="sold"]')?.textContent).toContain('1,643.00')
   expect(view.querySelector('[data-status="pending"]')?.textContent).toContain('1,298.82')
-  expect(view.querySelector('[data-status="canceled"]')?.textContent).toContain('966.12')
+  expect(view.querySelector('[data-status="canceled"]')?.textContent).toContain('902.43')
+  expect(view.querySelector('[data-status="returned"]')?.textContent).toContain('63.69')
   expect(view.querySelector('[title]')?.getAttribute('title')).toContain('不代表结算收入或账户余额')
   const basis = view.querySelector('select')!
   basis.value = 'original'
   basis.dispatchEvent(new Event('change', { bubbles: true }))
   await nextTick()
   expect(view.querySelector('strong')?.textContent).toBe('RUB 50,663.00')
-  expect(view.querySelector('[data-status="canceled"]')?.textContent).toContain('12,487.00')
+  expect(view.querySelector('[data-status="canceled"]')?.textContent).toContain('11,666.00')
 })
 test('missing seller prices remain unknown and currencies are never added together', () => {
   const view = mount({
@@ -71,6 +76,8 @@ test('missing seller prices remain unknown and currencies are never added togeth
         pending_count: 0,
         pending_amount_minor: 0,
         canceled_count: 0,
+        returned_count: 0,
+        returned_amount_minor: 0,
         canceled_amount_minor: 0,
       },
       {
@@ -84,6 +91,8 @@ test('missing seller prices remain unknown and currencies are never added togeth
         sold_amount_minor: 125,
         pending_count: 0,
         canceled_count: 0,
+        returned_count: 0,
+        returned_amount_minor: 0,
       },
       {
         ...converted,
@@ -96,6 +105,8 @@ test('missing seller prices remain unknown and currencies are never added togeth
         sold_amount_minor: null,
         pending_count: 0,
         canceled_count: 0,
+        returned_count: 0,
+        returned_amount_minor: 0,
       },
       { ...converted, currency_code: null, count: 1, priced_count: 0, amount_minor: null },
     ],

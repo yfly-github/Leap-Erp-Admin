@@ -14,7 +14,7 @@ const props = withDefaults(
   }>(),
   { timeField: 'ordered_at', available: true },
 )
-const metric = ref<'count' | 'sold' | 'canceled'>('count')
+const metric = ref<'count' | 'sold' | 'canceled' | 'returned'>('count')
 const hovered = ref<number | null>(null)
 const plot = ref<SVGSVGElement | null>(null)
 const tooltipId = useId()
@@ -28,8 +28,14 @@ const series = computed(() => {
   const first = new Date(start + 'T00:00:00')
   const last = new Date(end + 'T00:00:00')
   const byDate = new Map(rows.map((row) => [row.date, row]))
-  const result: { date: string; value: number; count: number; sold: number; canceled: number }[] =
-    []
+  const result: {
+    date: string
+    value: number
+    count: number
+    sold: number
+    canceled: number
+    returned: number
+  }[] = []
 
   // Preserve zero-order days. Cap only the plotted window, never the aggregates.
   const floor = new Date(last)
@@ -49,6 +55,7 @@ const series = computed(() => {
       count: Number(row?.count || 0),
       sold: Number(row?.sold || 0),
       canceled: Number(row?.canceled || 0),
+      returned: Number(row?.returned || 0),
     })
   }
 
@@ -113,7 +120,7 @@ function moveKeyboard(event: KeyboardEvent) {
         <h2>
           每日订单趋势
           <HelpTooltip
-            text="按所选日期类型和浏览器时区归集，空白日期补零，最多展示 366 天。签收与取消曲线表示这些日期下订单的当前状态，并非当天发生的全部签收或取消事件。"
+            text="按所选日期类型和浏览器时区归集，空白日期补零，最多展示 366 天。签收、取消与拒收/退回曲线表示这些日期下订单的当前状态，并非当天发生的全部签收或取消事件。"
           />
         </h2>
         <p>{{ timeField === 'signed_at' ? '按签收日期' : '按下单日期' }} · 单位：笔</p>
@@ -125,6 +132,7 @@ function moveKeyboard(event: KeyboardEvent) {
         <option value="count">订单总量</option>
         <option value="sold">签收订单</option>
         <option value="canceled">取消订单</option>
+        <option value="returned">拒收 / 退回</option>
       </select>
     </div>
     <div

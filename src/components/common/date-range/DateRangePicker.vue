@@ -4,6 +4,14 @@ import { CalendarDays, ChevronDown } from 'lucide-vue-next'
 import { presetRange, type PresetKey } from '../../../utils/dateRange'
 import DateRangeCalendar from './DateRangeCalendar.vue'
 
+const props = withDefaults(
+  defineProps<{
+    presetKeys?: PresetKey[]
+    emptyLabel?: string
+    stacked?: boolean
+  }>(),
+  { emptyLabel: '自定义日期', stacked: false },
+)
 const start = defineModel<string>('start', { required: true })
 const end = defineModel<string>('end', { required: true })
 const root = ref<HTMLElement | null>(null)
@@ -21,6 +29,9 @@ const presets: { key: PresetKey; label: string }[] = [
   { key: '3months', label: '近 3 个月' },
   { key: 'all', label: '全部' },
 ]
+const visiblePresets = computed(() =>
+  props.presetKeys ? presets.filter((item) => props.presetKeys!.includes(item.key)) : presets,
+)
 const selectedPreset = computed(
   () =>
     presets.find(({ key }) => {
@@ -31,7 +42,7 @@ const selectedPreset = computed(
 const summary = computed(() =>
   start.value && end.value
     ? `${start.value.replaceAll('-', '/')} — ${end.value.replaceAll('-', '/')}`
-    : '自定义日期',
+    : props.emptyLabel,
 )
 
 function choosePreset(key: PresetKey) {
@@ -93,15 +104,21 @@ onUnmounted(() => {
 <template>
   <div
     ref="root"
-    class="date-range-control"
+    :class="['date-range-control', { 'date-range-stacked': stacked }]"
   >
+    <div
+      v-if="$slots.prefix"
+      class="date-range-prefix"
+    >
+      <slot name="prefix" />
+    </div>
     <div
       class="date-preset-group"
       role="group"
       aria-label="快捷时间范围"
     >
       <button
-        v-for="preset in presets"
+        v-for="preset in visiblePresets"
         :key="preset.key"
         type="button"
         :class="{ active: selectedPreset === preset.key }"

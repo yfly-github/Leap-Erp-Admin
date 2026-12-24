@@ -13,6 +13,9 @@ export interface OrderReferenceAmount {
   canceled_count: number
   canceled_priced_count: number
   canceled_amount_minor: number | null
+  returned_count: number
+  returned_priced_count: number
+  returned_amount_minor: number | null
   unknown_count: number
   unknown_priced_count: number
   unknown_amount_minor: number | null

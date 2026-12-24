@@ -39,31 +39,7 @@ function reset() {
     <div class="order-filter-topline">
       <slot name="search" />
       <div class="order-filter-dates">
-        <div
-          v-if="compact"
-          class="order-time-toggle"
-          role="group"
-          aria-label="统计时间口径"
-        >
-          <button
-            type="button"
-            :class="{ active: timeField === 'ordered_at' }"
-            :aria-pressed="timeField === 'ordered_at'"
-            @click="timeField = 'ordered_at'"
-          >
-            下单时间
-          </button>
-          <button
-            type="button"
-            :class="{ active: timeField === 'signed_at' }"
-            :aria-pressed="timeField === 'signed_at'"
-            @click="timeField = 'signed_at'"
-          >
-            签收时间
-          </button>
-        </div>
         <select
-          v-else
           v-model="timeField"
           aria-label="时间类型"
           class="order-time-select"

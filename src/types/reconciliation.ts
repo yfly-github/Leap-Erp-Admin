@@ -21,6 +21,7 @@ export interface ReconciliationGroup {
   currency: string
   status: 'explained' | 'incomplete' | 'unexplained'
   selected_net: string
+  selected_rows?: number
   account_balance: string | null
   balance_at: string | null
   balance_error: string | null
@@ -51,9 +52,56 @@ export type ReconciliationRecord = ExpenseLedger['items'][number] & {
   net_amount: string | null
   missing_fields: number
 }
-export type ReconciliationPage = PageResult<ReconciliationRecord>
+export interface ReconciliationRecordsMeta {
+  unfiltered_total: number
+  accounting_from: string | null
+  accounting_to: string | null
+  summary: {
+    currency: string
+    rows: number
+    missing_fields: number
+    payout_amount: string | null
+    fee_amount: string | null
+    net_amount: string | null
+  }
+}
+export type ReconciliationPage = PageResult<ReconciliationRecord, ReconciliationRecordsMeta>
 export type ReconciliationQuery = Partial<PageQuery> & {
   store_id: number
   currency: string
   bucket: ReconciliationBucket
+  accounting_from?: string
+  accounting_to?: string
 }
+
+export interface ReconciliationOrder {
+  wb_status?: string | null
+  supplier_status?: string | null
+  has_return_records?: boolean
+  product?: { title: string | null; photo: string | null } | null
+  key: string
+  store_id: number
+  currency: string
+  order_id: number | null
+  wb_order_id: number | null
+  article: string | null
+  ordered_at: string | null
+  ambiguous: boolean
+  record_count: number
+  accounting_from: string | null
+  accounting_to: string | null
+  missing_fields: number
+  sales_amount: string | null
+  refund_amount: string | null
+  payout_amount: string | null
+  fee_amount: string | null
+  logistics_amount: string | null
+  penalty_amount: string | null
+  other_fee_amount: string | null
+  net_amount: string | null
+  records: ReconciliationRecord[]
+}
+export type ReconciliationOrderPage = PageResult<
+  ReconciliationOrder,
+  ReconciliationRecordsMeta & { group_count: number }
+>

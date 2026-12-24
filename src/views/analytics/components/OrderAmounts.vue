@@ -275,6 +275,11 @@ h2 {
   background: #fdf8ee;
   border-color: #f5eddc;
 }
+.order-amount-status[data-status='returned'] {
+  color: #9476b1;
+  background: #f8f3fc;
+  border-color: #eee5f5;
+}
 .order-amount-coverage {
   display: inline-flex;
   align-items: center;
