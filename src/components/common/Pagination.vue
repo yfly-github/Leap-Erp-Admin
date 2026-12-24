@@ -1,15 +1,49 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
-withDefaults(defineProps<{ total: number; page: number; size?: number }>(), { size: 20 })
-defineEmits<{ 'update:page': [value: number] }>()
+const props = withDefaults(
+  defineProps<{ total: number; page: number; size?: number; adjustable?: boolean }>(),
+  { size: 20, adjustable: false },
+)
+const emit = defineEmits<{
+  'update:page': [value: number]
+  'update:size': [value: number]
+}>()
+const sizeOptions = [10, 20, 50, 100]
+const totalPages = computed(() => Math.max(1, Math.ceil(props.total / props.size)))
+
+function changeSize(event: Event) {
+  const value = Number((event.target as HTMLSelectElement).value)
+  if (sizeOptions.includes(value)) emit('update:size', value)
+}
 </script>
 
 <template>
   <div class="pagination">
     <span>共 {{ total.toLocaleString() }} 条记录</span>
     <div>
+      <label
+        v-if="adjustable"
+        class="pagination-size"
+      >
+        <span>每页</span>
+        <select
+          :value="size"
+          aria-label="每页条数"
+          @change="changeSize"
+        >
+          <option
+            v-for="option in sizeOptions"
+            :key="option"
+            :value="option"
+          >
+            {{ option }} 条
+          </option>
+        </select>
+      </label>
       <button
+        type="button"
         class="icon-button"
         aria-label="上一页"
         :disabled="page <= 1"
@@ -17,11 +51,12 @@ defineEmits<{ 'update:page': [value: number] }>()
       >
         <ChevronLeft :size="16" />
       </button>
-      <span>第 {{ page }} / {{ Math.max(1, Math.ceil(total / size)) }} 页</span>
+      <span>第 {{ page }} / {{ totalPages }} 页</span>
       <button
+        type="button"
         class="icon-button"
         aria-label="下一页"
-        :disabled="page * size >= total"
+        :disabled="page >= totalPages"
         @click="$emit('update:page', page + 1)"
       >
         <ChevronRight :size="16" />

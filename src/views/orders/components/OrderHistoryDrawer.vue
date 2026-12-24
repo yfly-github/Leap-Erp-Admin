@@ -5,10 +5,17 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { History, RefreshCw } from 'lucide-vue-next'
 import { fetchOrderHistory } from '../../../api/wb'
 import type { Order, OrderHistory } from '../../../types/wb'
-import { statusLabels, supplierLabels, historyStatusLabel } from '../../../utils/labels'
+import {
+  statusDescriptions,
+  statusLabels,
+  supplierLabels,
+  historyStatusLabel,
+} from '../../../utils/labels'
 import { formatDate } from '../../../utils/format'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { useNotification, errorMessage } from '../../../composables/useNotification'
+import OrderStatusLabel from '../../../components/orders/OrderStatusLabel.vue'
+import HelpTooltip from '../../../components/common/HelpTooltip.vue'
 import DetailDrawer from '../../../components/common/DetailDrawer.vue'
 
 const props = defineProps<{ order: Order }>()
@@ -74,7 +81,7 @@ onUnmounted(() => controller.abort())
     </div>
     <dl class="detail-grid">
       <dt>当前 WB 状态</dt>
-      <dd>{{ statusLabels[data?.current_wb_status || ''] || data?.current_wb_status || '—' }}</dd>
+      <dd><OrderStatusLabel :code="data?.current_wb_status" /></dd>
       <dt>当前商家状态</dt>
       <dd>
         {{
@@ -143,6 +150,11 @@ onUnmounted(() => controller.abort())
         <span class="timeline-dot" />
         <div>
           <strong :title="event.code || undefined">{{ historyStatusLabel(event.code) }}</strong>
+          <HelpTooltip
+            v-if="statusDescriptions[event.code || '']"
+            :text="statusDescriptions[event.code || '']"
+            label="历史状态说明"
+          />
           <p v-if="event.source === 'observed'">
             {{ event.data.initial ? '首次同步观察到此状态' : '同步时观察到状态变化' }}
             <span v-if="event.data.supplier_status">

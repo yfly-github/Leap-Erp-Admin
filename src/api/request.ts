@@ -16,6 +16,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const base = import.meta.env.VITE_API_BASE || '/api/v1/wb-admin'
   const response = await fetch(base + path, {
     method: options.method || 'GET',
+    cache: 'no-store',
     signal: options.signal,
     headers: {
       Authorization: `Bearer ${sessionStorage.getItem(AUTH_STORAGE_KEY) || ''}`,

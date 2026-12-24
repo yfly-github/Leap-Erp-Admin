@@ -7,10 +7,11 @@ import { errorMessage } from './useNotification'
 import type { OrderStatistics } from '../types/wb'
 
 export function useOrderStatistics() {
-  const filters = useOrderFilters('3months')
+  const filters = useOrderFilters(30)
   const { selectedStoreId, revision } = storeToRefs(useWorkspaceStore())
   const data = shallowRef<OrderStatistics | null>(null)
   const loading = ref(false)
+  const loadedAt = ref<string | null>(null)
   const error = ref('')
   let controller: AbortController | undefined
   let serial = 0
@@ -32,7 +33,10 @@ export function useOrderStatistics() {
         controller.signal,
       )
 
-      if (current === serial) data.value = result
+      if (current === serial) {
+        data.value = result
+        loadedAt.value = new Date().toISOString()
+      }
     } catch (cause) {
       if (!(cause instanceof DOMException && cause.name === 'AbortError') && current === serial) {
         data.value = null
@@ -46,5 +50,5 @@ export function useOrderStatistics() {
   watch([selectedStoreId, revision, filters.query], load, { immediate: true })
   onUnmounted(() => controller?.abort())
 
-  return { filters, data, loading, error, load }
+  return { filters, data, loading, error, loadedAt, load }
 }

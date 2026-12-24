@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { X } from 'lucide-vue-next'
 
-defineProps<{ title: string }>()
+defineProps<{ title: string; panelClass?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const panel = ref<HTMLElement | null>(null)
 const closeButton = ref<HTMLButtonElement | null>(null)
@@ -53,7 +53,7 @@ onUnmounted(() => {
     >
       <section
         ref="panel"
-        class="drawer"
+        :class="['drawer', panelClass]"
         role="dialog"
         aria-modal="true"
         :aria-label="title"

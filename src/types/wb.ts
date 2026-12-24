@@ -1,3 +1,4 @@
+import type { Reconciliation } from './reconciliation'
 import type {
   SettlementCounts,
   SettlementStatusFilter,
@@ -149,6 +150,7 @@ export interface OrderCommerce {
 export interface OrderStatistics {
   settlement_counts?: SettlementCounts
   finance: {
+    reconciliation?: Reconciliation
     net_settlement?: NetSettlementSummary
     expenses: ExpenseSummary
     amounts: {
@@ -233,4 +235,15 @@ export interface ProductRating {
   period_start: string
   period_end: string
   synced_at: string
+}
+
+export interface SyncCheckpoint {
+  latest: SyncJob | null
+  last_success: SyncJob | null
+}
+export interface StoreSyncSummary {
+  store_id: number
+  store_name: string
+  orders: SyncCheckpoint
+  finance: SyncCheckpoint
 }

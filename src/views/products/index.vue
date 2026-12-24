@@ -23,7 +23,7 @@ const workspace = useWorkspaceStore()
 const priceFilter = useProductPriceFilter()
 const { minimum, maximum, currency, basis, ratingMinimum, ratingMaximum, ratingStatus } =
   priceFilter
-const { items, total, page, search, status, loading, error, load } = usePagedList(
+const { items, total, page, pageSize, search, status, loading, error, load } = usePagedList(
   fetchProducts,
   priceFilter.query,
   { initialStatus: 'active' },
@@ -248,7 +248,9 @@ async function synchronize(mode: SyncMode) {
     />
     <Pagination
       v-model:page="page"
+      v-model:size="pageSize"
       :total="total"
+      adjustable
     />
   </section>
   <ProductDetailDrawer

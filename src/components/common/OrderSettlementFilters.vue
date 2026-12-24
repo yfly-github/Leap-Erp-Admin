@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { Info } from 'lucide-vue-next'
+import {
+  settlementStatusOptions as statusOptions,
+  netAmountOptions as amountOptions,
+  netSortOptions,
+} from '../../utils/orderFilterOptions'
 import type {
   NetAmountFilter,
   NetAmountSort,
@@ -7,7 +12,14 @@ import type {
   SettlementStatusFilter,
 } from '../../types/settlement'
 
-const props = defineProps<{ counts?: SettlementCounts; rangeApplied?: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    counts?: SettlementCounts
+    rangeApplied?: boolean
+    section?: 'all' | 'primary' | 'advanced'
+  }>(),
+  { section: 'all' },
+)
 defineEmits<{ apply: [] }>()
 const status = defineModel<SettlementStatusFilter>('status', { required: true })
 const amount = defineModel<NetAmountFilter>('amount', { required: true })
@@ -15,26 +27,6 @@ const currency = defineModel<string>('currency', { required: true })
 const minimum = defineModel<string>('minimum', { required: true })
 const maximum = defineModel<string>('maximum', { required: true })
 const sort = defineModel<NetAmountSort>('sort', { required: true })
-const statusOptions = [
-  { value: '', label: '全部结算进度', count: 'all' },
-  { value: 'pending', label: '待结算', count: 'pending' },
-  { value: 'calculated', label: '已计算', count: 'calculated' },
-  { value: 'incomplete', label: '明细待补齐', count: 'incomplete' },
-  { value: 'syncing', label: '财务同步中', count: 'syncing' },
-  { value: 'fees_only', label: '仅已记费用', count: 'fees_only' },
-] as const
-const amountOptions: {
-  value: NetAmountFilter
-  label: string
-  count?: 'all' | 'positive' | 'negative' | 'zero'
-}[] = [
-  { value: '', label: '全部金额', count: 'all' },
-  { value: 'positive', label: '大于 0', count: 'positive' },
-  { value: 'negative', label: '小于 0', count: 'negative' },
-  { value: 'zero', label: '等于 0', count: 'zero' },
-  { value: 'range', label: '自定义区间' },
-]
-
 function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) {
   if (!key || !props.counts) return undefined
   if (key !== 'all' && props.counts.currency !== currency.value) return undefined
@@ -43,7 +35,10 @@ function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) 
 </script>
 
 <template>
-  <label class="order-filter-field">
+  <label
+    v-if="section !== 'advanced'"
+    class="order-filter-field"
+  >
     <span class="order-filter-label">
       结算进度
       <Info
@@ -66,9 +61,12 @@ function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) 
       </option>
     </select>
   </label>
-  <label class="order-filter-field">
+  <label
+    v-if="section !== 'advanced'"
+    class="order-filter-field"
+  >
     <span class="order-filter-label">
-      扣费后金额
+      扣费后金额 · {{ currency }}
       <Info
         :size="12"
         aria-hidden="true"
@@ -90,7 +88,10 @@ function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) 
       </option>
     </select>
   </label>
-  <label class="order-filter-field">
+  <label
+    v-if="section !== 'primary'"
+    class="order-filter-field"
+  >
     <span>金额币种</span>
     <select
       v-model="currency"
@@ -102,20 +103,27 @@ function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) 
       <option value="KZT">坚戈 KZT</option>
     </select>
   </label>
-  <label class="order-filter-field">
+  <label
+    v-if="section !== 'primary'"
+    class="order-filter-field"
+  >
     <span>排序方式</span>
     <select
       v-model="sort"
       aria-label="订单金额排序"
       title="金额排序时，未结算或明细不完整的订单排在末尾"
     >
-      <option value="newest">最新订单</option>
-      <option value="net_desc">扣费后金额从高到低</option>
-      <option value="net_asc">扣费后金额从低到高</option>
+      <option
+        v-for="option in netSortOptions"
+        :key="option.value"
+        :value="option.value"
+      >
+        {{ option.label }}
+      </option>
     </select>
   </label>
   <form
-    v-if="amount === 'range'"
+    v-if="section !== 'advanced' && amount === 'range'"
     class="net-range-inputs"
     @submit.prevent="$emit('apply')"
   >

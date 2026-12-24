@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "playwright test",
-    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts"
+    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts",
+    "test:ui": "vitest run"
   },
   "dependencies": {
     "hls.js": "^1.7.5",
@@ -22,9 +23,11 @@
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@vitejs/plugin-vue": "^6.0.0",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.7.0",
     "typescript": "^5.9.0",
     "vite": "^7.3.0",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.1.0"
   }
 }

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useOrderInspector } from '../../composables/useOrderInspector'
-import { Package, RefreshCw, Search } from 'lucide-vue-next'
+import { Download, Package, RefreshCw, Search } from 'lucide-vue-next'
 import { fetchOrders } from '../../api/wb'
 import { usePagedList } from '../../composables/usePagedList'
 import { useOrderFilters } from '../../composables/useOrderFilters'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useNotification, errorMessage } from '../../composables/useNotification'
 import { formatDate } from '../../utils/format'
-import { statusLabels, supplierLabels } from '../../utils/labels'
+import { orderQueryLabel } from '../../utils/orderQueryLabel'
+import { supplierLabels } from '../../utils/labels'
 import EmptyState from '../../components/common/EmptyState.vue'
 import Pagination from '../../components/common/Pagination.vue'
 import OrderFilters from '../../components/common/OrderFilters.vue'
@@ -21,20 +22,36 @@ import OrderExpenseCell from './components/OrderExpenseCell.vue'
 import ExpenseLedgerDrawer from '../../components/finance/ExpenseLedgerDrawer.vue'
 import OrderNetAmountCell from './components/OrderNetAmountCell.vue'
 import OrderSettlementSummaryBar from './components/OrderSettlementSummaryBar.vue'
+import OrderPageSummary from './components/OrderPageSummary.vue'
 import OrderSettlementDrawer from '../../components/finance/OrderSettlementDrawer.vue'
+import { useOrderViews } from '../../composables/useOrderViews'
+import { useOrderExport } from '../../composables/useOrderExport'
+import OrderStatusLabel from '../../components/orders/OrderStatusLabel.vue'
+import OrderViewSelect from '../../components/orders/OrderViewSelect.vue'
+import OrderSyncStatus from './components/OrderSyncStatus.vue'
+import OrderCashflowCell from './components/OrderCashflowCell.vue'
 
 const workspace = useWorkspaceStore()
 const filters = useOrderFilters('3months')
 const { startDate, endDate, timeField, status, supplierStatus } = filters
 const { settlementStatus, netFilter, netCurrency, netMinimum, netMaximum, netSort, rangeApplied } =
   filters.settlement
-const { items, meta, total, page, search, loading, error, load } = usePagedList(
-  fetchOrders,
-  filters.query,
-)
+const { items, meta, total, page, pageSize, search, loading, error, loadedAt, appliedQuery, load } =
+  usePagedList(fetchOrders, filters.query)
 const { notify } = useNotification()
 const { current, open: openOrder, navigate, close: closeOrder } = useOrderInspector()
 const syncBusy = ref(false)
+const { view, advancedCount } = useOrderViews(filters)
+const tableView = ref<'fulfillment' | 'finance'>(
+  localStorage.getItem('leap-order-table-view') === 'fulfillment' ? 'fulfillment' : 'finance',
+)
+watch(tableView, (value) => localStorage.setItem('leap-order-table-view', value))
+const exportQuery = computed(() => ({
+  ...filters.query.value,
+  search: search.value,
+  store_id: workspace.selectedStoreId ? Number(workspace.selectedStoreId) : undefined,
+}))
+const { busy: exporting, progress: exportProgress, exportOrders } = useOrderExport(exportQuery)
 
 function resetFilters() {
   search.value = ''
@@ -76,12 +93,14 @@ async function synchronize() {
         同步订单（近 3 个月）
       </button>
     </div>
+    <OrderSyncStatus />
     <OrderFilters
       v-model:time-field="timeField"
       v-model:start-date="startDate"
       v-model:end-date="endDate"
       v-model:status="status"
       v-model:supplier-status="supplierStatus"
+      :advanced-count="advancedCount"
       @reset="resetFilters"
     >
       <template #search>
@@ -99,6 +118,7 @@ async function synchronize() {
           type="button"
           class="icon-button"
           aria-label="刷新订单"
+          title="重新查询当前筛选条件"
           :disabled="loading"
           @click="load"
         >
@@ -109,7 +129,9 @@ async function synchronize() {
         </button>
       </template>
 
+      <template #views><OrderViewSelect v-model="view" /></template>
       <OrderSettlementFilters
+        section="primary"
         v-model:status="settlementStatus"
         v-model:amount="netFilter"
         v-model:currency="netCurrency"
@@ -120,6 +142,17 @@ async function synchronize() {
         :counts="loading ? undefined : meta?.settlement_counts"
         @apply="filters.settlement.applyRange"
       />
+      <template #advanced>
+        <OrderSettlementFilters
+          section="advanced"
+          v-model:status="settlementStatus"
+          v-model:amount="netFilter"
+          v-model:currency="netCurrency"
+          v-model:minimum="netMinimum"
+          v-model:maximum="netMaximum"
+          v-model:sort="netSort"
+        />
+      </template>
     </OrderFilters>
     <div
       v-if="error"
@@ -133,30 +166,86 @@ async function synchronize() {
       class="loading-line"
       role="status"
     >
-      正在读取订单…
+      正在查询：{{ orderQueryLabel(filters.query.value) }}…
     </div>
+    <p
+      v-if="!loading && !error && appliedQuery && loadedAt"
+      class="order-query-status"
+      role="status"
+    >
+      已应用：{{ orderQueryLabel(appliedQuery) }}
+      <span>读取于 {{ formatDate(loadedAt) }}</span>
+    </p>
     <OrderSettlementSummaryBar
       v-if="!loading && !error && meta"
       :total="total"
       :summary="meta.net_settlement"
     />
+    <div class="order-list-toolbar">
+      <div
+        class="order-table-view"
+        role="group"
+        aria-label="订单列表展示方式"
+      >
+        <button
+          type="button"
+          :class="{ active: tableView === 'finance' }"
+          :aria-pressed="tableView === 'finance'"
+          @click="tableView = 'finance'"
+        >
+          财务视图
+        </button>
+        <button
+          type="button"
+          :class="{ active: tableView === 'fulfillment' }"
+          :aria-pressed="tableView === 'fulfillment'"
+          @click="tableView = 'fulfillment'"
+        >
+          履约视图
+        </button>
+      </div>
+      <span class="order-view-caption">
+        {{
+          tableView === 'finance'
+            ? '核对回款、退款与平台扣费'
+            : '跟进订单状态、签收时间与发货仓库存'
+        }}
+      </span>
+      <button
+        class="btn order-export-button"
+        type="button"
+        :disabled="exporting || loading || !!error || !total"
+        title="导出当前店铺和筛选条件的全部订单，包含全部页"
+        @click="exportOrders"
+      >
+        <Download :size="14" />
+        {{ exporting ? '正在导出 ' + exportProgress : '导出筛选结果' }}
+      </button>
+    </div>
     <div
       v-if="items.length"
-      class="table-scroll orders-table"
+      :class="[
+        'table-scroll',
+        'orders-table',
+        'orders-table-' + tableView,
+        { 'is-loading': loading },
+      ]"
+      :aria-busy="loading"
     >
       <table>
         <thead>
           <tr>
             <th>订单 / 商品</th>
             <th>店铺 / 订单时间</th>
-            <th>当前商品价格</th>
+            <th v-if="tableView === 'fulfillment'">当前商品价格</th>
             <th>WB 成交价 / 折扣</th>
-            <th>
+            <th v-if="tableView === 'finance'">销售回款 / 退款</th>
+            <th v-if="tableView === 'finance'">
               扣费后金额
               <small class="cell-sub">未扣采购成本</small>
             </th>
-            <th>物流与其他费用</th>
-            <th>发货仓库存</th>
+            <th v-if="tableView === 'finance'">物流与其他费用</th>
+            <th v-if="tableView === 'fulfillment'">发货仓库存</th>
             <th>订单状态</th>
             <th class="right">操作</th>
           </tr>
@@ -207,7 +296,7 @@ async function synchronize() {
                 }}
               </small>
             </td>
-            <td>
+            <td v-if="tableView === 'fulfillment'">
               <OrderCurrentPriceCell :listing="order.commerce?.listing" />
             </td>
             <td>
@@ -225,28 +314,33 @@ async function synchronize() {
                 }}
               </small>
             </td>
-            <td>
+            <td v-if="tableView === 'finance'">
+              <OrderCashflowCell :settlement="order.settlement" />
+            </td>
+            <td v-if="tableView === 'finance'">
               <OrderNetAmountCell
                 :settlement="order.settlement"
                 @open="openOrder(order, 'settlement')"
               />
             </td>
-            <td>
+            <td v-if="tableView === 'finance'">
               <OrderExpenseCell
                 :currencies="order.expenses || []"
                 @open="openOrder(order, 'expenses')"
               />
             </td>
-            <td>
+            <td v-if="tableView === 'fulfillment'">
               <span :class="['stock-count', { empty: order.commerce?.stock === 0 }]">
                 {{ order.commerce?.stock ?? '—' }}
               </span>
               <small class="cell-sub">仓 {{ order.warehouseId }}</small>
             </td>
             <td>
-              <span :class="['badge', order.wbStatus === 'sold' ? 'success' : 'neutral']">
-                {{ statusLabels[order.wbStatus || ''] || order.wbStatus || '状态未返回' }}
-              </span>
+              <OrderStatusLabel
+                :code="order.wbStatus"
+                badge
+                fallback="状态未返回"
+              />
               <small class="cell-sub">
                 {{ supplierLabels[order.supplierStatus || ''] || order.supplierStatus || '—' }}
               </small>
@@ -276,9 +370,16 @@ async function synchronize() {
       title="没有匹配的订单"
       description="可调整店铺、时间、结算进度或金额条件，也可点击重置。"
     />
+    <OrderPageSummary
+      v-if="!loading && !error && items.length && meta?.page_settlement"
+      :count="items.length"
+      :summary="meta.page_settlement"
+    />
     <Pagination
       v-model:page="page"
+      v-model:size="pageSize"
       :total="total"
+      adjustable
     />
   </section>
 

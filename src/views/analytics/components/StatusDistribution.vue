@@ -1,10 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { statusLabels } from '../../../utils/labels'
+import { statusDescriptions, statusLabels } from '../../../utils/labels'
+import HelpTooltip from '../../../components/common/HelpTooltip.vue'
 import type { OrderStatistics } from '../../../types/wb'
 
 const props = defineProps<{ data: OrderStatistics['distribution']; total: number }>()
 const rows = computed(() => [...props.data].sort((a, b) => b.count - a.count))
+const colors: Record<string, string> = {
+  sold: '#36a38a',
+  canceled: '#a0a9bb',
+  canceled_by_client: '#b88978',
+  declined_by_client: '#b88978',
+  defect: '#b88978',
+  waiting: '#e7a34d',
+  delivering_by_carrier: '#4f6df0',
+  sorted: '#8295d8',
+  ready_for_pickup: '#8295d8',
+}
+function statusColor(status: string) {
+  return colors[status] || '#a7b3c6'
+}
 </script>
 
 <template>
@@ -17,14 +32,19 @@ const rows = computed(() => [...props.data].sort((a, b) => b.count - a.count))
     </div>
     <div class="distribution-list">
       <div
-        v-for="(row, index) in rows"
+        v-for="row in rows"
         :key="row.status"
         class="distribution-item"
       >
         <div>
           <span>
-            <i :style="{ background: ['#4263eb', '#5cb49a', '#f2b66b', '#a28bdc'][index % 4] }" />
+            <i :style="{ background: statusColor(row.status) }" />
             {{ statusLabels[row.status] || (row.status === 'unknown' ? '状态未知' : row.status) }}
+            <HelpTooltip
+              v-if="statusDescriptions[row.status]"
+              :text="statusDescriptions[row.status]"
+              label="状态统计口径说明"
+            />
           </span>
           <strong>
             {{ row.count }}
@@ -35,7 +55,7 @@ const rows = computed(() => [...props.data].sort((a, b) => b.count - a.count))
           <span
             :style="{
               width: `${total ? (row.count / total) * 100 : 0}%`,
-              background: ['#4263eb', '#5cb49a', '#f2b66b', '#a28bdc'][index % 4],
+              background: statusColor(row.status),
             }"
           />
         </div>

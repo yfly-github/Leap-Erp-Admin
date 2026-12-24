@@ -1,35 +1,68 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { CheckCircle2, Clock3, RefreshCw, ShoppingBag, XCircle } from 'lucide-vue-next'
+import { RefreshCw } from 'lucide-vue-next'
 import { useOrderStatistics } from '../../composables/useOrderStatistics'
-import { formatMoney } from '../../utils/format'
-import type { Order } from '../../types/wb'
-import OrderFilters from '../../components/common/OrderFilters.vue'
-import OrderSettlementFilters from '../../components/common/OrderSettlementFilters.vue'
-import DailyOrderChart from './components/DailyOrderChart.vue'
-import StatusDistribution from './components/StatusDistribution.vue'
-import FinanceSummary from './components/FinanceSummary.vue'
-import NetSettlementSummary from './components/NetSettlementSummary.vue'
-import ExpenseSummary from './components/ExpenseSummary.vue'
-import ExpenseLedgerDrawer from '../../components/finance/ExpenseLedgerDrawer.vue'
+import { useAccountBalances } from '../../composables/useAccountBalances'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useNotification, errorMessage } from '../../composables/useNotification'
+import { useOrderViews } from '../../composables/useOrderViews'
+import { useOrderFilterChips } from '../../composables/useOrderFilterChips'
+import OrderFilterChips from '../../components/orders/OrderFilterChips.vue'
+import { formatDate } from '../../utils/format'
+import type { ReconciliationGroup } from '../../types/reconciliation'
+import type { PageQuery } from '../../types/wb'
+import BalanceReconciliation from './components/BalanceReconciliation.vue'
+import ReconciliationDrawer from './components/ReconciliationDrawer.vue'
+import OrderFilters from '../../components/common/OrderFilters.vue'
+import OrderSettlementFilters from '../../components/common/OrderSettlementFilters.vue'
+import OrderViewSelect from '../../components/orders/OrderViewSelect.vue'
+import HelpTooltip from '../../components/common/HelpTooltip.vue'
+import ExpenseLedgerDrawer from '../../components/finance/ExpenseLedgerDrawer.vue'
+import DailyOrderChart from './components/DailyOrderChart.vue'
+import StatusDistribution from './components/StatusDistribution.vue'
+import AccountBalancePanel from './components/AccountBalancePanel.vue'
+import FinancialOverview from './components/FinancialOverview.vue'
+import OrderKpis from './components/OrderKpis.vue'
+import OrderAmounts from './components/OrderAmounts.vue'
+import StoreComparison from './components/StoreComparison.vue'
+import ExpenseSummary from './components/ExpenseSummary.vue'
 
-const { filters, data, loading, error, load } = useOrderStatistics()
+const { filters, data, loading, error, loadedAt, load } = useOrderStatistics()
+const balances = useAccountBalances()
 const { startDate, endDate, timeField, status, supplierStatus } = filters
 const { settlementStatus, netFilter, netCurrency, netMinimum, netMaximum, netSort, rangeApplied } =
   filters.settlement
+const { view, advancedCount } = useOrderViews(filters)
+const { chips: filterChips, clearAll: clearFilterChips } = useOrderFilterChips(filters)
+function resetAnalytics() {
+  filters.reset()
+  filters.selectPeriod(30)
+}
 const workspace = useWorkspaceStore()
 const { notify } = useNotification()
 const financeSubmitting = ref(false)
 const showUnallocated = ref(false)
+const reconciliationTarget = ref<ReconciliationGroup | null>(null)
+const reconciliationQuery = ref<Partial<PageQuery>>({})
+function inspectReconciliation(group: ReconciliationGroup) {
+  reconciliationTarget.value = group
+  reconciliationQuery.value = { ...filters.query.value }
+}
+async function refreshAccountMoney() {
+  await balances.refresh()
+  await load()
+}
+const total = computed(() => data.value?.summary.total || 0)
+const financeActive = computed(() =>
+  data.value?.finance.sync.some((job) => ['queued', 'running'].includes(job.status)),
+)
+const filterCount = computed(() => filterChips.value.length)
 const expenseQuery = computed(() => ({
   store_id: workspace.selectedStoreId ? Number(workspace.selectedStoreId) : undefined,
   date_from: filters.query.value.date_from,
   date_to: filters.query.value.date_to,
   timezone_offset: -new Date().getTimezoneOffset(),
 }))
-
 async function synchronizeFinance() {
   financeSubmitting.value = true
   try {
@@ -41,66 +74,40 @@ async function synchronizeFinance() {
     financeSubmitting.value = false
   }
 }
-
-const total = computed(() => data.value?.summary.total || 0)
-const cards = computed(() => {
-  const summary = data.value?.summary
-  return [
-    {
-      label: '订单总量',
-      value: summary?.total || 0,
-      caption: '每笔 FBS 组装任务计一笔',
-      icon: ShoppingBag,
-      color: 'blue',
-    },
-    {
-      label: '待处理 / 配送中',
-      value: summary?.pending || 0,
-      caption: '尚未签收或取消的已知状态',
-      icon: Clock3,
-      color: 'orange',
-    },
-    {
-      label: '已签收',
-      value: summary?.sold || 0,
-      caption: `占比 ${total.value ? (((summary?.sold || 0) / total.value) * 100).toFixed(1) : '0.0'}%`,
-      icon: CheckCircle2,
-      color: 'green',
-    },
-    {
-      label: '已取消 / 瑕疵取消',
-      value: summary?.canceled || 0,
-      caption: `占比 ${total.value ? (((summary?.canceled || 0) / total.value) * 100).toFixed(1) : '0.0'}%`,
-      icon: XCircle,
-      color: 'purple',
-    },
-  ]
-})
-
-function amount(value: number, code: number | null) {
-  return formatMoney({ price: value, currencyCode: code || 0 } as Order)
-}
 </script>
 
 <template>
   <div class="analytics-page">
     <section class="panel analytics-controls">
-      <div class="panel-heading">
+      <div class="dashboard-page-heading">
         <div>
-          <h2>订单经营统计</h2>
-          <p>按顶部店铺与下方条件联动分析 · {{ total.toLocaleString() }} 笔订单</p>
+          <h1>订单经营概览</h1>
+          <span class="dashboard-shop">{{ workspace.selectedStore?.name || '全部店铺' }}</span>
         </div>
-        <button
-          class="btn"
-          :disabled="loading"
-          @click="load"
-        >
-          <RefreshCw
-            :size="16"
-            :class="{ spin: loading }"
-          />
-          更新统计
-        </button>
+        <div class="dashboard-heading-actions">
+          <button
+            class="btn"
+            :disabled="financeSubmitting || financeActive"
+            @click="synchronizeFinance"
+          >
+            <RefreshCw
+              :size="14"
+              :class="{ spin: financeSubmitting || financeActive }"
+            />
+            {{ financeActive ? '财务同步中' : '同步财务' }}
+          </button>
+          <button
+            class="btn"
+            :disabled="loading"
+            @click="load"
+          >
+            <RefreshCw
+              :size="14"
+              :class="{ spin: loading }"
+            />
+            更新统计
+          </button>
+        </div>
       </div>
       <OrderFilters
         v-model:time-field="timeField"
@@ -108,9 +115,21 @@ function amount(value: number, code: number | null) {
         v-model:end-date="endDate"
         v-model:status="status"
         v-model:supplier-status="supplierStatus"
-        @reset="filters.reset"
+        compact
+        :filter-count="filterCount"
+        :advanced-count="advancedCount"
+        reset-title="恢复近 30 天及默认筛选"
+        @reset="resetAnalytics"
       >
+        <template #summary>
+          <OrderFilterChips
+            :chips="filterChips"
+            @clear="clearFilterChips"
+          />
+        </template>
+        <template #views><OrderViewSelect v-model="view" /></template>
         <OrderSettlementFilters
+          section="primary"
           v-model:status="settlementStatus"
           v-model:amount="netFilter"
           v-model:currency="netCurrency"
@@ -121,6 +140,17 @@ function amount(value: number, code: number | null) {
           :counts="loading ? undefined : data?.settlement_counts"
           @apply="filters.settlement.applyRange"
         />
+        <template #advanced>
+          <OrderSettlementFilters
+            section="advanced"
+            v-model:status="settlementStatus"
+            v-model:amount="netFilter"
+            v-model:currency="netCurrency"
+            v-model:minimum="netMinimum"
+            v-model:maximum="netMaximum"
+            v-model:sort="netSort"
+          />
+        </template>
       </OrderFilters>
     </section>
     <div
@@ -132,133 +162,68 @@ function amount(value: number, code: number | null) {
     </div>
     <div
       v-if="loading"
-      class="loading-line"
+      class="dashboard-loading"
       role="status"
     >
-      正在汇总 MySQL 订单数据…
+      正在更新统计…
     </div>
-    <div class="stat-grid analytics-kpis">
-      <div
-        v-for="card in cards"
-        :key="card.label"
-        class="stat-card"
-      >
-        <span :class="['stat-icon', card.color]"><component :is="card.icon" /></span>
-        <div>
-          <p>{{ card.label }}</p>
-          <strong>
-            {{ card.value.toLocaleString() }}
-            <small>笔</small>
-          </strong>
-          <span class="stat-caption">{{ card.caption }}</span>
-        </div>
-      </div>
-    </div>
-    <div
+    <OrderKpis :summary="data?.summary" />
+    <p
       v-if="data?.summary.unknown"
       class="analytics-note"
     >
-      另有 {{ data.summary.unknown }} 笔订单状态未返回，未计入待处理、签收或取消分类。
+      另有 {{ data.summary.unknown }} 笔状态未知，尚未归入状态分类。
+    </p>
+    <div class="dashboard-money-grid">
+      <AccountBalancePanel
+        :accounts="balances.accounts.value"
+        :loading="balances.loading.value"
+        :error="balances.error.value"
+        @refresh="refreshAccountMoney"
+      />
+      <FinancialOverview :finance="data?.finance" />
     </div>
-    <section
-      v-if="data?.amounts.length"
-      class="panel amount-panel"
-    >
-      <div class="panel-heading">
-        <div>
-          <h2>订单金额 · 按币种分别汇总</h2>
-          <p>使用 FBS 订单原币金额；签收金额为已签收订单的原币金额合计，不代表财务结算收入</p>
-        </div>
-      </div>
-      <div class="currency-grid">
-        <div
-          v-for="row in data.amounts"
-          :key="row.currency_code || 'unknown'"
-          class="currency-card"
-        >
-          <span class="muted">订单金额 · 币种 {{ row.currency_code || '未知' }}</span>
-          <strong>{{ amount(row.amount_minor, row.currency_code) }}</strong>
-          <p>
-            签收金额
-            <b>{{ amount(row.sold_amount_minor, row.currency_code) }}</b>
-          </p>
-          <small>{{ row.count }} 笔订单 · {{ row.priced_count }} 笔包含金额</small>
-        </div>
-      </div>
-    </section>
-    <FinanceSummary
-      :finance="data?.finance"
-      :submitting="financeSubmitting"
-      @synchronize="synchronizeFinance"
-    />
-    <NetSettlementSummary :summary="data?.finance.net_settlement" />
-    <ExpenseSummary
-      :expenses="data?.finance.expenses"
-      @unallocated="showUnallocated = true"
+    <BalanceReconciliation
+      :data="data?.finance.reconciliation"
+      :loading="loading"
+      @inspect="inspectReconciliation"
+      @all="filters.reset"
     />
     <div class="analytics-charts">
       <DailyOrderChart
         :data="data?.daily || []"
         :start="startDate"
         :end="endDate"
+        :time-field="timeField"
+        :available="Boolean(data) && !loading"
       />
       <StatusDistribution
         :data="data?.distribution || []"
         :total="total"
       />
     </div>
-    <section class="panel">
-      <div class="panel-heading">
-        <div>
-          <h2>店铺对比</h2>
-          <p>仅统计筛选范围内的订单，按订单量排序</p>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>店铺</th>
-              <th>订单量</th>
-              <th>已签收</th>
-              <th>已取消</th>
-              <th>签收占比</th>
-              <th>取消占比</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="store in data?.stores || []"
-              :key="store.store_id"
-            >
-              <td>
-                <strong>{{ store.name }}</strong>
-              </td>
-              <td>{{ store.count.toLocaleString() }}</td>
-              <td>{{ store.sold }}</td>
-              <td>{{ store.canceled }}</td>
-              <td>{{ store.count ? ((store.sold / store.count) * 100).toFixed(1) : '0.0' }}%</td>
-              <td>
-                {{ store.count ? ((store.canceled / store.count) * 100).toFixed(1) : '0.0' }}%
-              </td>
-            </tr>
-            <tr v-if="!data?.stores.length">
-              <td
-                colspan="6"
-                class="muted"
-              >
-                此筛选范围暂无店铺订单数据
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-    <p class="analytics-note">
-      统计基于已同步的 FBS 订单快照。WB
-      报表价格可能延迟更新；不同币种不相加，也不以商品现价回算历史订单金额。
+    <ExpenseSummary
+      :expenses="data?.finance.expenses"
+      @unallocated="showUnallocated = true"
+    />
+    <OrderAmounts :amounts="data?.amounts || []" />
+    <StoreComparison
+      v-if="(data?.stores.length || 0) > 1"
+      :stores="data!.stores"
+    />
+    <p class="dashboard-read-time">
+      统计读取于 {{ formatDate(loadedAt) }}
+      <HelpTooltip
+        text="统计读取时间表示本页面从数据库读取数据的时间，不代表 WB 数据同步完成时间。账户余额与财务报表分别标注其更新时间。"
+      />
     </p>
   </div>
+  <ReconciliationDrawer
+    v-if="reconciliationTarget"
+    :group="reconciliationTarget"
+    :query="reconciliationQuery"
+    @close="reconciliationTarget = null"
+  />
   <ExpenseLedgerDrawer
     v-if="showUnallocated"
     :query="expenseQuery"

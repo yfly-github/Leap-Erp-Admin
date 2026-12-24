@@ -309,6 +309,8 @@ tbody tr:hover {
 }
 .pagination {
   padding: 18px 25px;
+  flex-wrap: wrap;
+  gap: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -319,7 +321,21 @@ tbody tr:hover {
 .pagination > div {
   display: flex;
   align-items: center;
-  gap: 13px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+}
+.pagination-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pagination-size select {
+  min-width: 82px;
+  height: 30px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #627799;
 }
 .empty-state {
   text-align: center;

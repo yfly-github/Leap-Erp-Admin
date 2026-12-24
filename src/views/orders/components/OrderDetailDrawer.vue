@@ -4,7 +4,8 @@ import OrderDetailNavigation from '../../../components/orders/OrderDetailNavigat
 import type { Order } from '../../../types/wb'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { formatDate, formatMoney } from '../../../utils/format'
-import { statusLabels, supplierLabels } from '../../../utils/labels'
+import { supplierLabels } from '../../../utils/labels'
+import OrderStatusLabel from '../../../components/orders/OrderStatusLabel.vue'
 import DetailDrawer from '../../../components/common/DetailDrawer.vue'
 import PriceValue from './PriceValue.vue'
 
@@ -53,7 +54,7 @@ const workspace = useWorkspaceStore()
       <dt>下单时间</dt>
       <dd>{{ formatDate(order.createdAt) }}</dd>
       <dt>WB 状态</dt>
-      <dd>{{ statusLabels[order.wbStatus || ''] || order.wbStatus || '—' }}</dd>
+      <dd><OrderStatusLabel :code="order.wbStatus" /></dd>
       <dt>商家状态</dt>
       <dd>{{ supplierLabels[order.supplierStatus || ''] || order.supplierStatus || '—' }}</dd>
       <dt>物流单号</dt>

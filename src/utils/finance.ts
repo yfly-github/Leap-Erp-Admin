@@ -11,3 +11,10 @@ export function formatDecimalAmount(value: string, currency: string) {
       : decimals.slice(0, 2)
   return `${currency} ${sign}${amount}.${visible}`
 }
+
+/** Convert the report's signed deduction into its effect on the seller's funds. */
+export function deductionImpact(value: string | null | undefined): string | null {
+  if (value == null || !/^-?\d+(?:\.\d+)?$/.test(value)) return null
+  if (/^-?0+(?:\.0+)?$/.test(value)) return '0'
+  return value.startsWith('-') ? value.slice(1) : '-' + value
+}

@@ -1,4 +1,4 @@
-import { onUnmounted, ref, shallowRef, watch, type Ref } from 'vue'
+import { onMounted, onUnmounted, ref, shallowRef, watch, type Ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { PageQuery, PageResult } from '../types/wb'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -14,10 +14,13 @@ export function usePagedList<T, M = unknown>(
   const meta = shallowRef<M | null>(null)
   const total = ref(0)
   const page = ref(1)
+  const pageSize = ref(20)
   const search = ref('')
   const status = ref(options.initialStatus ?? '')
   const loading = ref(false)
   const error = ref('')
+  const loadedAt = ref<string | null>(null)
+  const appliedQuery = shallowRef<PageQuery | null>(null)
   let controller: AbortController | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let serial = 0
@@ -29,23 +32,23 @@ export function usePagedList<T, M = unknown>(
     loading.value = true
     error.value = ''
 
+    const query: PageQuery = {
+      store_id: selectedStoreId.value ? Number(selectedStoreId.value) : undefined,
+      page: page.value,
+      page_size: pageSize.value,
+      search: search.value,
+      status: status.value,
+      ...(additionalQuery?.value || {}),
+    }
     try {
-      const result = await fetchPage(
-        {
-          store_id: selectedStoreId.value ? Number(selectedStoreId.value) : undefined,
-          page: page.value,
-          page_size: 20,
-          search: search.value,
-          status: status.value,
-          ...(additionalQuery?.value || {}),
-        },
-        controller.signal,
-      )
+      const result = await fetchPage(query, controller.signal)
 
       if (current === serial) {
         meta.value = result.meta ?? null
         items.value = result.items
         total.value = result.total
+        appliedQuery.value = query
+        loadedAt.value = new Date().toISOString()
       }
     } catch (cause) {
       if (!(cause instanceof DOMException && cause.name === 'AbortError') && current === serial) {
@@ -65,17 +68,40 @@ export function usePagedList<T, M = unknown>(
   }
 
   if (additionalQuery) watch(additionalQuery, reset)
-  watch([selectedStoreId, status], reset)
+  watch([selectedStoreId, status, pageSize], reset)
   watch([revision, page], load, { immediate: true })
   watch(search, () => {
     clearTimeout(timer)
     timer = setTimeout(reset, 300)
   })
 
+  function refreshWhenVisible() {
+    if (!document.hidden && !loading.value) void load()
+  }
+  onMounted(() => {
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+  })
   onUnmounted(() => {
+    serial++
+    window.removeEventListener('focus', refreshWhenVisible)
+    document.removeEventListener('visibilitychange', refreshWhenVisible)
     controller?.abort()
     clearTimeout(timer)
   })
 
-  return { items, meta, total, page, search, status, loading, error, load }
+  return {
+    items,
+    meta,
+    total,
+    page,
+    pageSize,
+    search,
+    status,
+    loading,
+    error,
+    loadedAt,
+    appliedQuery,
+    load,
+  }
 }

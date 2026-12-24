@@ -1,0 +1,600 @@
+.reconciliation-drawer {
+  width: min(680px, 100%);
+}
+.reconciliation-drawer .drawer-body {
+  min-height: 0;
+  padding: 0;
+}
+.recon-content {
+  padding: 22px;
+  color: #334d70;
+}
+.recon-money {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.recon-money.positive {
+  color: #21866f;
+}
+.recon-money.negative {
+  color: #bf5148;
+}
+.recon-money.neutral {
+  color: #71829b;
+}
+.recon-overview {
+  border: 1px solid #e6edf4;
+  background: #f8fbfc;
+  border-radius: 10px;
+  padding: 18px;
+}
+.recon-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.recon-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: #687e99;
+}
+.recon-shop small {
+  padding: 2px 5px;
+  color: #8b9ab0;
+  background: #edf2f8;
+  border-radius: 4px;
+  font-size: 9px;
+}
+.recon-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  background: #fff4e5;
+  color: #a67535;
+  border-radius: 5px;
+  font-size: 10px;
+}
+.recon-result.resolved {
+  color: #21866f;
+  background: #eaf6f0;
+}
+.recon-balance-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+}
+.recon-balance-pair > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.recon-balance-pair > div > span:first-child {
+  color: #8191a8;
+  font-size: 11px;
+  font-weight: 400;
+}
+.recon-balance-pair .recon-money,
+.recon-balance-pair strong {
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.recon-balance-pair strong {
+  color: #334d70;
+  font-variant-numeric: tabular-nums;
+}
+.recon-balance-arrow {
+  color: #a4b1c2;
+}
+.recon-difference-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  border-top: 1px solid #e6edf4;
+  padding-top: 12px;
+}
+.recon-difference-pair > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  color: #8191a8;
+  font-size: 10px;
+}
+.recon-difference-pair .recon-money {
+  margin-left: auto;
+  font-size: 11px;
+}
+.recon-overview-warning {
+  color: #a67535;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 12px 0 0;
+}
+.recon-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 12px 2px;
+  color: #8a99af;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.recon-period > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.recon-report-check {
+  border-bottom: 1px solid #e9eef5;
+}
+.recon-report-check > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 2px 12px;
+  font-size: 11px;
+  color: #6d829f;
+  list-style: none;
+  cursor: pointer;
+}
+.recon-report-check > summary::-webkit-details-marker {
+  display: none;
+}
+.recon-check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a67535;
+  font-size: 10px;
+}
+.recon-check-label.matched {
+  color: #21866f;
+}
+.recon-report-check[open] > summary svg {
+  transform: rotate(180deg);
+}
+.recon-key-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, auto);
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 11px;
+  margin: 0;
+  padding: 14px 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.recon-key-values dt {
+  min-width: 0;
+  color: #7b8da6;
+}
+.recon-key-values dd {
+  min-width: 0;
+  margin: 0;
+  color: #48617f;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.recon-key-values dt small {
+  display: inline-block;
+  margin-left: 5px;
+  color: #93a1b5;
+  font-size: 9px;
+}
+.recon-differences {
+  margin-top: 20px;
+}
+.recon-differences h3 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.recon-difference-card {
+  border: 1px solid #e6edf5;
+  border-radius: 8px;
+  padding: 15px;
+}
+.recon-difference-card + .recon-difference-card {
+  margin-top: 10px;
+}
+.recon-category-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.recon-category-heading strong {
+  font-weight: 550;
+}
+.recon-difference-card > p {
+  margin: 6px 0 14px;
+  color: #8c9ab0;
+  font-size: 10px;
+}
+.recon-category-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.recon-category-metrics > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+.recon-category-metrics > div > span:first-child {
+  color: #8998ae;
+  font-size: 10px;
+}
+.recon-category-metrics .recon-money {
+  font-size: 11px;
+}
+.recon-toolbar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin: 10px -22px 0;
+  padding: 16px 22px;
+  border-bottom: 1px solid #edf1f7;
+  background: #fff;
+}
+.recon-toolbar label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  color: #778ba5;
+  font-size: 11px;
+}
+.recon-toolbar select {
+  width: 100%;
+  height: 36px;
+  padding: 7px 10px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.recon-toolbar .icon-button {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+.recon-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 18px;
+}
+.recon-list-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.recon-list-heading h3 span {
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 400;
+  color: #7f90ab;
+  background: #f0f4fa;
+  border-radius: 4px;
+}
+.recon-list-heading > span {
+  color: #98a5b8;
+  font-size: 10px;
+}
+.recon-hint {
+  color: #91a0b5;
+  font-size: 10px;
+  line-height: 1.7;
+  margin: 8px 0 14px;
+}
+.recon-records {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recon-record {
+  border: 1px solid #e6ecf5;
+  border-radius: 8px;
+  background: #fff;
+}
+.recon-record > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 14px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.recon-record > summary::-webkit-details-marker {
+  display: none;
+}
+.recon-record > summary:hover {
+  background: #fafcff;
+}
+.recon-record > summary:focus-visible,
+.recon-report-check > summary:focus-visible,
+.recon-other-items > summary:focus-visible {
+  outline: 2px solid #b6c5ff;
+  outline-offset: 2px;
+}
+.recon-record-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #899bb3;
+  background: #f1f4f9;
+}
+.recon-record-icon.positive {
+  color: #21866f;
+  background: #edf8f3;
+}
+.recon-record-icon.negative {
+  color: #bf5148;
+  background: #fdf0ee;
+}
+.recon-record-heading {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+.recon-record-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+}
+.recon-record-title strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3c5577;
+}
+.recon-record-title > span {
+  color: #6a809e;
+}
+.recon-record-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #91a0b5;
+  font-size: 10px;
+}
+.recon-record-meta i {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #b4bed0;
+}
+.recon-record-meta .unlinked {
+  color: #b38953;
+}
+.recon-record-value {
+  display: flex;
+  max-width: 45%;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: end;
+  gap: 5px;
+  text-align: right;
+}
+.recon-record-value .recon-money {
+  font-size: 14px;
+}
+.recon-record-value small {
+  color: #9ba8ba;
+  font-size: 9px;
+}
+.recon-record-chevron {
+  flex-shrink: 0;
+  color: #9ba9bd;
+  transition: transform 0.15s;
+}
+.recon-record[open] > summary .recon-record-chevron {
+  transform: rotate(180deg);
+}
+.recon-record[open] > summary {
+  border-bottom: 1px solid #edf1f7;
+  background: #fbfcff;
+  border-radius: 8px 8px 0 0;
+}
+.recon-record-content {
+  padding: 16px;
+}
+.recon-record-cashflow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #edf1f7;
+}
+.recon-record-cashflow > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.recon-record-cashflow > div > span:first-child {
+  font-size: 10px;
+  color: #8a9ab0;
+}
+.recon-record-cashflow .recon-money {
+  font-size: 13px;
+}
+.recon-record-context {
+  padding: 12px 0 0;
+  color: #7e90aa;
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.recon-record-context p {
+  margin: 0 0 6px;
+}
+.recon-record-context > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #96a4b8;
+  font-size: 10px;
+}
+.recon-main-fees {
+  padding-bottom: 12px;
+}
+.recon-other-items {
+  margin-top: 12px;
+  border-top: 1px solid #edf1f7;
+}
+.recon-other-items > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 0 0;
+  font-size: 10px;
+  color: #8194b0;
+  cursor: pointer;
+  list-style: none;
+}
+.recon-other-items > summary::-webkit-details-marker {
+  display: none;
+}
+.recon-other-items > summary > span {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f0f4f9;
+  font-size: 9px;
+}
+.recon-other-items > summary > svg {
+  margin-left: auto;
+}
+.recon-other-items[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.recon-record-source {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #f6f8fc;
+}
+.recon-record-source > span {
+  color: #7185a1;
+  font-size: 10px;
+  font-weight: 550;
+}
+.recon-record-source .recon-key-values {
+  grid-template-columns: 60px minmax(0, 1fr);
+  row-gap: 8px;
+  padding: 10px 0 0;
+}
+.recon-record-source dd {
+  color: #8696ae;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+}
+.recon-record-warning {
+  margin: 12px 0 0;
+  color: #a67535;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.recon-list-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  color: #95a3b7;
+  font-size: 12px;
+}
+.recon-list-message.error {
+  color: #b56b61;
+}
+.recon-content > .pagination {
+  margin: 22px -22px -22px;
+  padding: 16px 22px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .recon-content {
+    padding: 16px;
+  }
+  .recon-overview {
+    padding: 14px;
+  }
+  .recon-balance-pair {
+    gap: 10px;
+    padding: 18px 0;
+  }
+  .recon-balance-pair .recon-money,
+  .recon-balance-pair strong {
+    font-size: 18px;
+  }
+  .recon-difference-pair {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .recon-category-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recon-toolbar {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .recon-record > summary {
+    padding: 13px 11px;
+    gap: 8px;
+  }
+  .recon-record-icon {
+    display: none;
+  }
+  .recon-record-value .recon-money {
+    font-size: 12px;
+  }
+  .recon-record-content {
+    padding: 13px;
+  }
+  .recon-content > .pagination {
+    margin: 20px -16px -16px;
+    padding: 14px 16px;
+  }
+}

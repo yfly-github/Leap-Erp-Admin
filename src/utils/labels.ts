@@ -11,8 +11,8 @@ export const statusLabels: Record<string, string> = {
   waiting: '待交付 WB',
   sorted: '已分拣',
   sold: '已签收',
-  canceled: '已取消',
-  canceled_by_client: '买家取消',
+  canceled: '卖家/系统取消',
+  canceled_by_client: '买家拒收（平台标记）',
   declined_by_client: '买家取消',
   defect: '瑕疵退回',
   ready_for_pickup: '待自提',
@@ -22,11 +22,20 @@ export const statusLabels: Record<string, string> = {
   postponed_delivery: '延迟配送',
 }
 
+export const statusDescriptions: Record<string, string> = {
+  declined_by_client:
+    'WB 文档定义为买家在下单初期主动取消，通常为下单后 1 小时内且尚未转入配货。保留原始状态码 declined_by_client。',
+  canceled_by_client:
+    'WB 文档定义为收货时取消/拒收，页面按平台状态单独展示。但 WB 官方说明该状态也可能包含其他买家取消原因，因此这不是已核实的拒收原因，需结合平台订单详情或物流记录确认。原始状态码 canceled_by_client。',
+  canceled:
+    'WB 通用取消状态可能来自卖家取消或系统自动取消。只有商家状态明确为 cancel 时，才能确认其商家取消标记。',
+}
+
 export const supplierLabels: Record<string, string> = {
   new: '新订单',
   confirm: '待打包',
   complete: '配送中',
-  cancel: '商家取消',
+  cancel: '卖家取消',
   cancel_carrier: '承运商取消',
 }
 
@@ -51,7 +60,7 @@ export const historyStatusLabels: Record<string, string> = {
   delivered: '已送达',
   returned: '已退回',
   returning: '退回途中',
-  canceled_by_seller: '商家已取消',
+  canceled_by_seller: '卖家取消',
   accepted_by_carrier: '承运商已揽收',
   sent_to_carrier: '已发往承运商',
   delivering_by_carrier: '承运商配送中',

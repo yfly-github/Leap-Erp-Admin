@@ -31,6 +31,8 @@ export interface NetSettlementSummary {
     positive_orders: number
     negative_orders: number
     zero_orders: number
+    sales_settlement: string
+    return_settlement: string
     payout_amount: string
     fee_amount: string
     net_amount: string
@@ -56,4 +58,5 @@ export interface SettlementCounts {
 export interface OrderListMeta {
   settlement_counts: SettlementCounts
   net_settlement: NetSettlementSummary
+  page_settlement: NetSettlementSummary
 }

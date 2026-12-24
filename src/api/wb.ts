@@ -59,3 +59,24 @@ export function fetchOrderHistory(storeId: number, orderId: number, signal?: Abo
     { signal },
   )
 }
+
+export function fetchSyncSummary(storeId?: number, signal?: AbortSignal) {
+  return request<import('../types/wb').StoreSyncSummary[]>(
+    `/sync-summary?${queryString({ store_id: storeId })}`,
+    { signal },
+  )
+}
+
+export function fetchAccounts(storeId?: number, signal?: AbortSignal) {
+  return request<import('../types/account').AccountSnapshot[]>(
+    `/accounts?${queryString({ store_id: storeId })}`,
+    { signal },
+  )
+}
+
+export function refreshAccountBalance(storeId: number, signal?: AbortSignal) {
+  return request<import('../types/account').AccountSnapshot>(`/stores/${storeId}/balance/refresh`, {
+    method: 'POST',
+    signal,
+  })
+}

@@ -1,46 +1,62 @@
 <script setup lang="ts">
+import { ChevronDown, ReceiptText } from 'lucide-vue-next'
 import type { ExpenseSummary } from '../../../types/finance'
 import ExpenseBreakdown from '../../../components/finance/ExpenseBreakdown.vue'
-
+import HelpTooltip from '../../../components/common/HelpTooltip.vue'
 defineProps<{ expenses?: ExpenseSummary }>()
 defineEmits<{ unallocated: [] }>()
 </script>
 
 <template>
-  <section class="panel expense-summary">
-    <div class="panel-heading">
-      <div>
-        <h2>税费、物流与其他费用</h2>
-        <p>已发布财务日报 · 按币种汇总，参考税额单独列示</p>
-      </div>
-    </div>
+  <details class="panel expense-summary dashboard-expenses">
+    <summary class="dashboard-expense-toggle">
+      <span>
+        <ReceiptText :size="17" />
+        费用与扣款明细
+      </span>
+      <span class="dashboard-expense-hint">
+        订单费用、未归属费用与参考税额
+        <ChevronDown :size="16" />
+      </span>
+    </summary>
     <div class="expense-summary-body">
-      <h3>所选订单费用</h3>
-      <p class="field-help">遵循顶部店铺、下单或签收时间、订单状态筛选条件。</p>
+      <div class="expense-section-title">
+        <h3>所选订单费用</h3>
+        <HelpTooltip
+          text="遵循顶部店铺、订单日期和状态条件。平台佣金、支付手续费已包含在商品回款中；参考税额不再重复扣减。"
+        />
+      </div>
       <ExpenseBreakdown :currencies="expenses?.matched || []" />
       <div class="expense-unallocated-heading">
-        <h3>未归属订单的费用（含店铺级）</h3>
+        <div class="expense-section-title">
+          <h3>未归属订单的费用</h3>
+          <HelpTooltip
+            :text="
+              expenses?.unallocated_scope ||
+              '按店铺和财务记账日期筛选，包含店铺级及未匹配到订单的费用，不分摊到具体订单。'
+            "
+          />
+        </div>
         <button
           v-if="expenses?.unallocated.length"
           class="text-button"
           @click="$emit('unallocated')"
         >
-          查看原始费用记录
+          查看原始记录
         </button>
       </div>
-      <p class="field-help">
-        {{ expenses?.unallocated_scope || '按店铺和财务记账日期筛选，不分摊到具体订单。' }}
-      </p>
       <ExpenseBreakdown :currencies="expenses?.unallocated || []" />
-      <ul class="expense-notes">
-        <li
-          v-for="note in expenses?.notes || []"
-          :key="note"
-        >
-          {{ note }}
-        </li>
-        <li>小计仅汇总已返回项目；佣金、参考税额和其他费用不合并成总扣费，避免重复计算。</li>
-      </ul>
+      <div class="expense-notes-compact">
+        核算说明
+        <HelpTooltip
+          :text="
+            [
+              ...(expenses?.notes || []),
+              '只汇总已返回项目，缺失金额不按零处理。参考税额和已含在回款内的费用不重复扣减。',
+            ].join('\n')
+          "
+        />
+      </div>
     </div>
-  </section>
+  </details>
 </template>
