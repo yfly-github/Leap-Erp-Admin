@@ -1,20 +1,4 @@
-.order-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 0 25px 20px;
-}
-.order-filters select {
-  padding: 7px 9px;
-  font-size: 11px;
-}
 .panel:has(.date-range-control) {
-  overflow: visible;
-}
-.polished-filters {
-  gap: 14px;
-  padding-top: 3px;
   overflow: visible;
 }
 .time-dimension {
@@ -81,11 +65,6 @@
   border-color: #b8c8ee;
   color: #5474bb;
   box-shadow: 0 0 0 2px #f2f6ff;
-}
-.status-filter-group {
-  display: flex;
-  gap: 10px;
-  margin-left: auto;
 }
 .date-range-popover {
   position: absolute;
@@ -227,11 +206,6 @@
 .date-popover-actions .btn {
   font-size: 10px;
   padding: 7px 12px;
-}
-@media (max-width: 1100px) {
-  .status-filter-group {
-    margin-left: 0;
-  }
 }
 @media (max-width: 760px) {
   .date-range-control {

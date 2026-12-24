@@ -1,4 +1,4 @@
-export type PresetKey = 'today' | 'yesterday' | '7days' | '30days' | 'month' | 'all'
+export type PresetKey = 'today' | 'yesterday' | '7days' | '30days' | '3months' | 'month' | 'all'
 export interface CalendarDay {
   key: string
   day: number
@@ -27,6 +27,12 @@ export function presetRange(key: PresetKey, now = new Date()): [string, string] 
     start.setTime(end.getTime())
   } else if (key === '7days' || key === '30days') {
     start.setDate(start.getDate() - (key === '7days' ? 6 : 29))
+  } else if (key === '3months') {
+    const day = start.getDate()
+    start.setDate(1)
+    start.setMonth(start.getMonth() - 3)
+    const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate()
+    start.setDate(Math.min(day, lastDay))
   } else if (key === 'month') {
     start.setDate(1)
   }

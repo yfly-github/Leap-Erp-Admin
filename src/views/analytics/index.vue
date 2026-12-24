@@ -5,9 +5,11 @@ import { useOrderStatistics } from '../../composables/useOrderStatistics'
 import { formatMoney } from '../../utils/format'
 import type { Order } from '../../types/wb'
 import OrderFilters from '../../components/common/OrderFilters.vue'
+import OrderSettlementFilters from '../../components/common/OrderSettlementFilters.vue'
 import DailyOrderChart from './components/DailyOrderChart.vue'
 import StatusDistribution from './components/StatusDistribution.vue'
 import FinanceSummary from './components/FinanceSummary.vue'
+import NetSettlementSummary from './components/NetSettlementSummary.vue'
 import ExpenseSummary from './components/ExpenseSummary.vue'
 import ExpenseLedgerDrawer from '../../components/finance/ExpenseLedgerDrawer.vue'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -15,6 +17,8 @@ import { useNotification, errorMessage } from '../../composables/useNotification
 
 const { filters, data, loading, error, load } = useOrderStatistics()
 const { startDate, endDate, timeField, status, supplierStatus } = filters
+const { settlementStatus, netFilter, netCurrency, netMinimum, netMaximum, netSort, rangeApplied } =
+  filters.settlement
 const workspace = useWorkspaceStore()
 const { notify } = useNotification()
 const financeSubmitting = ref(false)
@@ -104,8 +108,20 @@ function amount(value: number, code: number | null) {
         v-model:end-date="endDate"
         v-model:status="status"
         v-model:supplier-status="supplierStatus"
-        @period="filters.selectPeriod"
-      />
+        @reset="filters.reset"
+      >
+        <OrderSettlementFilters
+          v-model:status="settlementStatus"
+          v-model:amount="netFilter"
+          v-model:currency="netCurrency"
+          v-model:minimum="netMinimum"
+          v-model:maximum="netMaximum"
+          v-model:sort="netSort"
+          :range-applied="rangeApplied"
+          :counts="loading ? undefined : data?.settlement_counts"
+          @apply="filters.settlement.applyRange"
+        />
+      </OrderFilters>
     </section>
     <div
       v-if="error"
@@ -175,6 +191,7 @@ function amount(value: number, code: number | null) {
       :submitting="financeSubmitting"
       @synchronize="synchronizeFinance"
     />
+    <NetSettlementSummary :summary="data?.finance.net_settlement" />
     <ExpenseSummary
       :expenses="data?.finance.expenses"
       @unallocated="showUnallocated = true"

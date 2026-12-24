@@ -1,3 +1,4 @@
+import type { OrderListMeta } from '../types/settlement'
 import { queryString, request } from './request'
 import type {
   Order,
@@ -32,7 +33,7 @@ export function fetchProducts(query: PageQuery, signal?: AbortSignal) {
 }
 
 export function fetchOrders(query: PageQuery, signal?: AbortSignal) {
-  return request<PageResult<Order>>(`/orders?${queryString(query)}`, { signal })
+  return request<PageResult<Order, OrderListMeta>>(`/orders?${queryString(query)}`, { signal })
 }
 
 export function fetchJobs(storeId?: number, signal?: AbortSignal) {

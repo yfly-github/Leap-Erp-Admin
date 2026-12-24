@@ -6,7 +6,7 @@ import { fetchJobs, retryJob } from '../../api/wb'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useNotification, errorMessage } from '../../composables/useNotification'
 import { formatDate } from '../../utils/format'
-import { jobLabels } from '../../utils/labels'
+import { jobLabels, productActionLabels, resourceLabels } from '../../utils/labels'
 import type { SyncJob } from '../../types/wb'
 import EmptyState from '../../components/common/EmptyState.vue'
 
@@ -73,7 +73,7 @@ onUnmounted(() => {
     <div class="panel-heading">
       <div>
         <h2>同步任务</h2>
-        <p>最近 100 条记录 · 自动更新进度 · 失败后可继续同步</p>
+        <p>最近 100 条同步与商品操作记录 · 自动更新进度</p>
       </div>
       <button
         class="btn"
@@ -117,17 +117,27 @@ onUnmounted(() => {
             <td>
               <strong>
                 {{
-                  job.kind === 'products'
-                    ? '商品同步（含回收站）'
-                    : job.kind === 'ratings'
-                      ? '商品评分同步'
-                      : job.kind === 'finance'
-                        ? '财务明细同步'
-                        : 'FBS 订单同步'
+                  job.kind === 'product-write'
+                    ? productActionLabels[job.mode] || '商品操作'
+                    : resourceLabels[job.kind] || '数据同步'
                 }}
               </strong>
               <small class="cell-sub">
-                #{{ job.id }} · {{ job.mode === 'incremental' ? '增量更新' : '全量读取' }}
+                #{{ job.id }} ·
+                {{
+                  job.kind === 'product-write'
+                    ? 'WB ' + job.product_id
+                    : job.mode === 'incremental'
+                      ? '增量更新'
+                      : '全量读取'
+                }}
+              </small>
+              <small
+                v-if="job.kind === 'orders' && job.range_from && job.range_to"
+                class="cell-sub"
+              >
+                读取范围 {{ formatDate(job.range_from).slice(0, 10) }} —
+                {{ formatDate(job.range_to).slice(0, 10) }}
               </small>
             </td>
             <td>
@@ -140,7 +150,11 @@ onUnmounted(() => {
                   :size="12"
                   class="spin"
                 />
-                {{ jobLabels[job.status] }}
+                {{
+                  job.kind === 'product-write' && job.status === 'success'
+                    ? 'WB 已受理'
+                    : jobLabels[job.status]
+                }}
               </span>
               <small
                 v-if="job.error"
@@ -149,7 +163,9 @@ onUnmounted(() => {
                 {{ job.error }}
               </small>
             </td>
-            <td class="number">{{ job.processed.toLocaleString() }} 条</td>
+            <td class="number">
+              {{ job.processed.toLocaleString() }} {{ job.kind === 'product-write' ? '步' : '条' }}
+            </td>
             <td class="date-cell">
               {{ formatDate(job.created_at) }}
               <small class="cell-sub">
@@ -158,7 +174,7 @@ onUnmounted(() => {
             </td>
             <td class="right">
               <button
-                v-if="job.status === 'failed'"
+                v-if="job.status === 'failed' && job.kind !== 'product-write'"
                 class="text-button"
                 :disabled="retrying === job.id"
                 @click="retry(job.id)"
@@ -188,7 +204,7 @@ onUnmounted(() => {
     <div>
       <strong>任务不会因关闭页面而停止</strong>
       <p>
-        同步由后端执行，重复提交同店铺同类任务会复用队列记录。服务意外重启后，未完成任务会在占用到期后继续。
+        同步由后端执行。商品编辑与上下架会记录各步骤进度；写入时意外中断会停止重放，请重新读取平台数据确认。普通数据同步会在占用到期后继续。
       </p>
     </div>
   </div>

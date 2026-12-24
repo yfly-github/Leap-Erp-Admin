@@ -7,7 +7,7 @@ import { errorMessage } from './useNotification'
 import type { OrderStatistics } from '../types/wb'
 
 export function useOrderStatistics() {
-  const filters = useOrderFilters(30)
+  const filters = useOrderFilters('3months')
   const { selectedStoreId, revision } = storeToRefs(useWorkspaceStore())
   const data = shallowRef<OrderStatistics | null>(null)
   const loading = ref(false)

@@ -61,3 +61,17 @@ export const historyStatusLabels: Record<string, string> = {
 export function historyStatusLabel(code?: string | null) {
   return code ? historyStatusLabels[code] || '其他状态' : '状态未知'
 }
+
+export const productActionLabels: Record<string, string> = {
+  edit: '商品编辑',
+  list: 'FBS 上架 / 库存更新',
+  delist: 'FBS 下架',
+  recover: '恢复回收站商品',
+}
+
+export const resourceLabels: Record<string, string> = {
+  products: '商品同步（含回收站）',
+  ratings: '商品评分同步',
+  finance: '财务明细同步',
+  orders: 'FBS 订单同步',
+}

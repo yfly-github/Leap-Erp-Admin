@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { OrderDetailSection } from '../../../types/orderDetail'
+import OrderDetailNavigation from '../../../components/orders/OrderDetailNavigation.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { History, RefreshCw } from 'lucide-vue-next'
 import { fetchOrderHistory } from '../../../api/wb'
@@ -10,7 +12,7 @@ import { useNotification, errorMessage } from '../../../composables/useNotificat
 import DetailDrawer from '../../../components/common/DetailDrawer.vue'
 
 const props = defineProps<{ order: Order }>()
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; navigate: [section: OrderDetailSection] }>()
 const workspace = useWorkspaceStore()
 const { notify } = useNotification()
 const data = ref<OrderHistory | null>(null)
@@ -59,6 +61,12 @@ onUnmounted(() => controller.abort())
     title="订单状态记录"
     @close="$emit('close')"
   >
+    <template #navigation>
+      <OrderDetailNavigation
+        section="history"
+        @navigate="$emit('navigate', $event)"
+      />
+    </template>
     <div class="history-order-heading">
       <span class="pill">{{ workspace.storeName(order.store_id) }}</span>
       <h2>订单 {{ order.id }}</h2>

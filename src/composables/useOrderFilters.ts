@@ -1,5 +1,7 @@
 import { computed, ref } from 'vue'
 import type { PageQuery } from '../types/wb'
+import { presetRange } from '../utils/dateRange'
+import { useOrderSettlementFilters } from './useOrderSettlementFilters'
 
 function localDate(date: Date) {
   return [
@@ -15,7 +17,8 @@ function utcBoundary(value: string, nextDay = false) {
   return new Date(year, month - 1, day + (nextDay ? 1 : 0)).toISOString()
 }
 
-export function useOrderFilters(defaultDays?: number) {
+export function useOrderFilters(defaultDays?: number | '3months') {
+  const settlement = useOrderSettlementFilters()
   const startDate = ref('')
   const endDate = ref('')
   const timeField = ref<'ordered_at' | 'signed_at'>('ordered_at')
@@ -35,7 +38,17 @@ export function useOrderFilters(defaultDays?: number) {
     endDate.value = localDate(today)
   }
 
-  if (defaultDays) selectPeriod(defaultDays)
+  function reset() {
+    timeField.value = 'ordered_at'
+    status.value = ''
+    supplierStatus.value = ''
+    selectPeriod(null)
+    settlement.reset()
+  }
+
+  if (defaultDays === '3months') {
+    ;[startDate.value, endDate.value] = presetRange('3months')
+  } else if (defaultDays) selectPeriod(defaultDays)
 
   const query = computed<Partial<PageQuery>>(() => ({
     time_field: timeField.value,
@@ -43,7 +56,18 @@ export function useOrderFilters(defaultDays?: number) {
     date_to: utcBoundary(endDate.value, true),
     status: status.value,
     supplier_status: supplierStatus.value,
+    ...settlement.query.value,
   }))
 
-  return { startDate, endDate, timeField, status, supplierStatus, query, selectPeriod }
+  return {
+    startDate,
+    endDate,
+    timeField,
+    status,
+    supplierStatus,
+    query,
+    selectPeriod,
+    reset,
+    settlement,
+  }
 }

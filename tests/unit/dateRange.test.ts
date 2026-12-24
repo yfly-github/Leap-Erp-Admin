@@ -24,3 +24,8 @@ test('financial formatting preserves decimal precision for large amounts', () =>
   )
   assert.equal(formatDecimalAmount('-12.50', 'CNY'), 'CNY -12.50')
 })
+
+test('three-month reconciliation range follows calendar months and clamps month ends', () => {
+  assert.deepEqual(presetRange('3months', new Date(2026, 11, 24)), ['2026-09-24', '2026-12-24'])
+  assert.deepEqual(presetRange('3months', new Date(2026, 4, 31)), ['2026-02-28', '2026-05-31'])
+})

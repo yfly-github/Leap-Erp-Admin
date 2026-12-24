@@ -18,6 +18,7 @@ const presets: { key: PresetKey; label: string }[] = [
   { key: '7days', label: '近 7 天' },
   { key: '30days', label: '近 30 天' },
   { key: 'month', label: '本月' },
+  { key: '3months', label: '近 3 个月' },
   { key: 'all', label: '全部' },
 ]
 const selectedPreset = computed(

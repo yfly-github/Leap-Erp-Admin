@@ -15,6 +15,9 @@ import ProductPriceFilter from './components/ProductPriceFilter.vue'
 import ProductPriceCell from './components/ProductPriceCell.vue'
 import ProductRatingCell from './components/ProductRatingCell.vue'
 import ProductRatingFilter from './components/ProductRatingFilter.vue'
+import ProductStatusFilter from './components/ProductStatusFilter.vue'
+import ProductEditDrawer from './components/ProductEditDrawer.vue'
+import ProductAvailabilityDrawer from './components/ProductAvailabilityDrawer.vue'
 
 const workspace = useWorkspaceStore()
 const priceFilter = useProductPriceFilter()
@@ -23,9 +26,22 @@ const { minimum, maximum, currency, basis, ratingMinimum, ratingMaximum, ratingS
 const { items, total, page, search, status, loading, error, load } = usePagedList(
   fetchProducts,
   priceFilter.query,
+  { initialStatus: 'active' },
 )
 const { notify } = useNotification()
 const detail = ref<Product | null>(null)
+const editing = ref<Product | null>(null)
+const managing = ref<Product | null>(null)
+
+function editProduct(product: Product) {
+  detail.value = null
+  editing.value = product
+}
+
+function manageProduct(product: Product) {
+  detail.value = null
+  managing.value = product
+}
 const syncBusy = ref(false)
 
 async function synchronize(mode: SyncMode) {
@@ -48,7 +64,7 @@ async function synchronize(mode: SyncMode) {
           商品列表
           <span class="count-pill">{{ total.toLocaleString() }}</span>
         </h2>
-        <p>正常商品、回收站及当前规格价格，按店铺分别保存</p>
+        <p>在线产品指非回收站商品；实际可售状态以库存和平台审核为准</p>
       </div>
       <div class="toolbar-actions">
         <button
@@ -81,14 +97,7 @@ async function synchronize(mode: SyncMode) {
         />
       </label>
       <div class="toolbar-actions">
-        <select
-          v-model="status"
-          aria-label="商品状态"
-        >
-          <option value="">全部商品状态</option>
-          <option value="active">正常商品</option>
-          <option value="trash">回收站商品</option>
-        </select>
+        <ProductStatusFilter v-model="status" />
         <button
           class="icon-button"
           aria-label="刷新商品"
@@ -201,12 +210,26 @@ async function synchronize(mode: SyncMode) {
             </td>
             <td>{{ product.sizes?.length || 0 }} 个</td>
             <td class="right">
-              <button
-                class="text-button"
-                @click="detail = product"
-              >
-                查看详情
-              </button>
+              <div class="product-row-actions">
+                <button
+                  class="text-button"
+                  @click="detail = product"
+                >
+                  查看详情
+                </button>
+                <button
+                  class="text-button"
+                  @click="editProduct(product)"
+                >
+                  编辑商品
+                </button>
+                <button
+                  class="text-button"
+                  @click="manageProduct(product)"
+                >
+                  {{ product.card_status === 'trash' ? '恢复 / 上下架' : '上下架' }}
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -214,7 +237,14 @@ async function synchronize(mode: SyncMode) {
     </div>
     <EmptyState
       v-else-if="!loading && !error"
-      :title="search ? '没有匹配的商品' : '暂无符合条件的商品'"
+      :title="
+        status === 'trash'
+          ? '没有匹配的回收站商品'
+          : status === 'active'
+            ? '没有匹配的在线产品'
+            : '没有匹配的商品'
+      "
+      description="可调整店铺、价格、评分条件，或切换商品状态。"
     />
     <Pagination
       v-model:page="page"
@@ -224,6 +254,20 @@ async function synchronize(mode: SyncMode) {
   <ProductDetailDrawer
     v-if="detail"
     :product="detail"
+    @edit="editProduct(detail)"
+    @availability="manageProduct(detail)"
     @close="detail = null"
+  />
+  <ProductEditDrawer
+    v-if="editing"
+    :key="`edit:${editing.store_id}:${editing.nmID}`"
+    :product="editing"
+    @close="editing = null"
+  />
+  <ProductAvailabilityDrawer
+    v-if="managing"
+    :key="`availability:${managing.store_id}:${managing.nmID}`"
+    :product="managing"
+    @close="managing = null"
   />
 </template>

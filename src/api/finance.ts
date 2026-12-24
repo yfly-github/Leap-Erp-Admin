@@ -19,3 +19,10 @@ export function fetchUnallocatedExpenses(query: ExpenseQuery, page: number, sign
     { signal },
   )
 }
+
+export function fetchOrderSettlement(storeId: number, orderId: number, signal?: AbortSignal) {
+  return request<import('../types/settlement').OrderSettlement>(
+    `/stores/${storeId}/orders/${orderId}/settlement`,
+    { signal },
+  )
+}

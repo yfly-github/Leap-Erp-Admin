@@ -69,6 +69,12 @@ onUnmounted(() => {
             <X :size="20" />
           </button>
         </header>
+        <div
+          v-if="$slots.navigation"
+          class="drawer-navigation"
+        >
+          <slot name="navigation" />
+        </div>
         <div class="drawer-body"><slot /></div>
       </section>
     </div>

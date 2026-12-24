@@ -118,3 +118,103 @@
   font-size: 10px;
   line-height: 1.9;
 }
+
+.orders-panel > .panel-heading {
+  padding-top: 20px;
+  padding-bottom: 18px;
+}
+.orders-table > table {
+  min-width: 1330px;
+}
+.orders-table td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  vertical-align: middle;
+}
+.orders-table th {
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+.orders-table .product-cell {
+  min-width: 260px;
+}
+.orders-table .order-net-cell .settlement-value {
+  font-size: 13px;
+  font-weight: 600;
+}
+.order-current-prices {
+  min-width: 110px;
+}
+.order-current-prices > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.9;
+}
+.order-current-prices > div > span:first-child {
+  color: #9aa8be;
+  font-size: 10px;
+}
+.orders-table th:last-child,
+.orders-table td:last-child {
+  position: sticky;
+  right: 0;
+  background: #fff;
+  box-shadow: -7px 0 10px -9px #8b9cb7;
+}
+.orders-table th:last-child {
+  background: #f8fafc;
+}
+.orders-table tr:hover td:last-child {
+  background: #fcfdff;
+}
+
+.drawer-navigation {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.order-detail-navigation {
+  padding: 12px 28px;
+}
+.order-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 3px 0;
+  font-size: 11px;
+  color: #6f85b0;
+}
+.order-detail-back:hover {
+  color: var(--primary);
+}
+.order-detail-sections {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #e7edf7;
+  border-radius: 7px;
+  background: #f4f7fc;
+}
+.order-detail-sections button {
+  padding: 8px 4px;
+  border-radius: 5px;
+  color: #8696b1;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.order-detail-sections button:hover {
+  color: var(--primary);
+}
+.order-detail-sections button.active {
+  background: #fff;
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 1px 5px #203c6010;
+}
+@media (max-width: 760px) {
+  .order-detail-navigation {
+    padding: 12px 22px;
+  }
+}

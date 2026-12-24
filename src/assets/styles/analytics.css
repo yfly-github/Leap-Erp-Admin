@@ -124,9 +124,6 @@
   }
 }
 @media (max-width: 760px) {
-  .order-filters {
-    padding: 0 18px 18px;
-  }
   .date-range {
     flex-wrap: wrap;
   }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { OrderDetailSection } from '../../types/orderDetail'
+import OrderDetailNavigation from '../../components/orders/OrderDetailNavigation.vue'
 import { ref, watch } from 'vue'
 import { RefreshCw } from 'lucide-vue-next'
 import type { Order } from '../../types/wb'
@@ -12,7 +14,7 @@ import Pagination from '../common/Pagination.vue'
 import ExpenseBreakdown from './ExpenseBreakdown.vue'
 
 const props = defineProps<{ order?: Order; query?: ExpenseQuery }>()
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; navigate: [section: OrderDetailSection] }>()
 const workspace = useWorkspaceStore()
 const data = ref<ExpenseLedger | null>(null)
 const page = ref(1)
@@ -79,6 +81,15 @@ watch(
     :title="order ? '订单费用明细' : '未归属订单的费用明细'"
     @close="$emit('close')"
   >
+    <template
+      v-if="order"
+      #navigation
+    >
+      <OrderDetailNavigation
+        section="expenses"
+        @navigate="$emit('navigate', $event)"
+      />
+    </template>
     <div class="expense-drawer-heading">
       <div v-if="order">
         <span class="pill">{{ workspace.storeName(order.store_id) }}</span>

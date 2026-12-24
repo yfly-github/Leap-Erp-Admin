@@ -4,16 +4,18 @@ import type { PageQuery, PageResult } from '../types/wb'
 import { useWorkspaceStore } from '../stores/workspace'
 import { errorMessage } from './useNotification'
 
-export function usePagedList<T>(
-  fetchPage: (query: PageQuery, signal?: AbortSignal) => Promise<PageResult<T>>,
+export function usePagedList<T, M = unknown>(
+  fetchPage: (query: PageQuery, signal?: AbortSignal) => Promise<PageResult<T, M>>,
   additionalQuery?: Ref<Partial<PageQuery>>,
+  options: { initialStatus?: string } = {},
 ) {
   const { selectedStoreId, revision } = storeToRefs(useWorkspaceStore())
   const items = shallowRef<T[]>([])
+  const meta = shallowRef<M | null>(null)
   const total = ref(0)
   const page = ref(1)
   const search = ref('')
-  const status = ref('')
+  const status = ref(options.initialStatus ?? '')
   const loading = ref(false)
   const error = ref('')
   let controller: AbortController | undefined
@@ -41,12 +43,14 @@ export function usePagedList<T>(
       )
 
       if (current === serial) {
+        meta.value = result.meta ?? null
         items.value = result.items
         total.value = result.total
       }
     } catch (cause) {
       if (!(cause instanceof DOMException && cause.name === 'AbortError') && current === serial) {
         error.value = errorMessage(cause)
+        meta.value = null
         items.value = []
         total.value = 0
       }
@@ -73,5 +77,5 @@ export function usePagedList<T>(
     clearTimeout(timer)
   })
 
-  return { items, total, page, search, status, loading, error, load }
+  return { items, meta, total, page, search, status, loading, error, load }
 }

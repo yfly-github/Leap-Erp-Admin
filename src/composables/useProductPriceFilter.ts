@@ -5,7 +5,7 @@ import { useNotification } from './useNotification'
 export function useProductPriceFilter() {
   const minimum = ref('')
   const maximum = ref('')
-  const currency = ref('')
+  const currency = ref('CNY')
   const basis = ref<'seller' | 'retail' | 'club'>('seller')
   const ratingMinimum = ref('')
   const ratingMaximum = ref('')
@@ -59,7 +59,7 @@ export function useProductPriceFilter() {
   function reset() {
     minimum.value = ''
     maximum.value = ''
-    currency.value = ''
+    currency.value = 'CNY'
     basis.value = 'seller'
     ratingMinimum.value = ''
     ratingMaximum.value = ''

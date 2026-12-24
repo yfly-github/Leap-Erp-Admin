@@ -1,8 +1,5 @@
-.orders-table > table {
-  min-width: 1570px;
-}
 .order-expense-cell {
-  min-width: 190px;
+  min-width: 155px;
   font-size: 11px;
 }
 .order-expense-currency + .order-expense-currency {
@@ -194,4 +191,34 @@
   align-items: flex-end;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.order-expense-cell > .text-button {
+  display: flex;
+  margin-top: 4px;
+}
+.order-fees-preview {
+  margin-top: 3px;
+}
+.order-fees-preview > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: pointer;
+  color: #899cbb;
+  font-size: 10px;
+  padding: 2px 0;
+}
+.order-fees-preview > summary::-webkit-details-marker {
+  display: none;
+}
+.order-fees-preview[open] > summary svg {
+  transform: rotate(180deg);
+}
+.order-fees-preview .order-expense-line {
+  font-size: 10px;
+}
+.expense-penalty > b {
+  color: #bf7664;
 }

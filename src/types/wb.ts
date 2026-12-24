@@ -1,3 +1,11 @@
+import type {
+  SettlementCounts,
+  SettlementStatusFilter,
+  NetAmountFilter,
+  NetAmountSort,
+} from './settlement'
+import type { OrderSettlement, NetSettlementSummary } from './settlement'
+import type { ProductAction } from './products'
 import type { ExpenseCurrency, ExpenseSummary } from './finance'
 
 export type ApiDomain = 'wildberries.cn' | 'wildberries.ru'
@@ -6,10 +14,16 @@ export type SyncMode = 'incremental' | 'full'
 export type JobStatus = 'queued' | 'running' | 'success' | 'failed'
 
 export interface SyncJob {
+  range_from?: string | null
+  range_to?: string | null
+  product_id?: number
+  outcome?: string | null
+  completed?: string[]
+  steps_total?: number
   id: number
   store_id: number
-  kind: ResourceKind
-  mode: SyncMode
+  kind: ResourceKind | 'product-write'
+  mode: SyncMode | ProductAction
   status: JobStatus
   processed: number
   error: string | null
@@ -36,6 +50,12 @@ export interface StoreInput {
 }
 
 export interface PageQuery {
+  settlement_status?: SettlementStatusFilter
+  net_filter?: NetAmountFilter
+  net_currency?: string
+  net_min?: string
+  net_max?: string
+  net_sort?: NetAmountSort
   rating_min?: number
   rating_max?: number
   rating_status?: 'rated' | 'unrated' | ''
@@ -54,7 +74,8 @@ export interface PageQuery {
   status?: string
 }
 
-export interface PageResult<T> {
+export interface PageResult<T, M = unknown> {
+  meta?: M
   items: T[]
   total: number
   page: number
@@ -84,6 +105,7 @@ export interface Product {
 }
 
 export interface Order {
+  settlement?: OrderSettlement
   expenses: ExpenseCurrency[]
   signed_at?: string | null
   product?: { title?: string; photo?: string }
@@ -125,7 +147,9 @@ export interface OrderCommerce {
 }
 
 export interface OrderStatistics {
+  settlement_counts?: SettlementCounts
   finance: {
+    net_settlement?: NetSettlementSummary
     expenses: ExpenseSummary
     amounts: {
       currency: string

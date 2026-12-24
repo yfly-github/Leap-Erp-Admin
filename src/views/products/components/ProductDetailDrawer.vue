@@ -8,7 +8,7 @@ import { formatDate } from '../../../utils/format'
 import { formatDecimalAmount } from '../../../utils/finance'
 
 defineProps<{ product: Product }>()
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; edit: []; availability: [] }>()
 const workspace = useWorkspaceStore()
 </script>
 
@@ -17,6 +17,20 @@ const workspace = useWorkspaceStore()
     title="商品详情"
     @close="$emit('close')"
   >
+    <div class="product-detail-actions">
+      <button
+        class="btn primary"
+        @click="$emit('edit')"
+      >
+        编辑商品
+      </button>
+      <button
+        class="btn"
+        @click="$emit('availability')"
+      >
+        上下架 / 恢复商品
+      </button>
+    </div>
     <div class="detail-product">
       <ProductMediaGallery :product="product" />
       <span class="pill">{{ workspace.storeName(product.store_id) }}</span>

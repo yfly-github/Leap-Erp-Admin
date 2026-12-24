@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { OrderDetailSection } from '../../../types/orderDetail'
+import OrderDetailNavigation from '../../../components/orders/OrderDetailNavigation.vue'
 import type { Order } from '../../../types/wb'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { formatDate, formatMoney } from '../../../utils/format'
@@ -7,7 +9,13 @@ import DetailDrawer from '../../../components/common/DetailDrawer.vue'
 import PriceValue from './PriceValue.vue'
 
 defineProps<{ order: Order }>()
-defineEmits<{ close: []; history: []; expenses: [] }>()
+defineEmits<{
+  close: []
+  navigate: [section: OrderDetailSection]
+  history: []
+  expenses: []
+  settlement: []
+}>()
 const workspace = useWorkspaceStore()
 </script>
 
@@ -16,6 +24,12 @@ const workspace = useWorkspaceStore()
     title="订单详情"
     @close="$emit('close')"
   >
+    <template #navigation>
+      <OrderDetailNavigation
+        section="overview"
+        @navigate="$emit('navigate', $event)"
+      />
+    </template>
     <div class="order-detail-product">
       <img
         v-if="order.product?.photo"
@@ -60,6 +74,12 @@ const workspace = useWorkspaceStore()
       @click="$emit('expenses')"
     >
       查看税费、物流与其他费用
+    </button>
+    <button
+      class="btn settlement-detail-button"
+      @click="$emit('settlement')"
+    >
+      查看扣费后金额
     </button>
     <h3 class="detail-section-title">下单时价格 · WB 统计报表</h3>
     <dl class="detail-grid">
