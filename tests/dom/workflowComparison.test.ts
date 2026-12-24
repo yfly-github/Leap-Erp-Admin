@@ -153,7 +153,7 @@ test('36 comparison orders split into sold, canceled and intermediate states, an
     (option) => option.textContent,
   )
   expect(options.join(' ')).toContain('已签收（21）')
-  expect(options.join(' ')).toContain('卖家取消（11）')
+  expect(options.join(' ')).toContain('已取消（11）')
   expect(options.join(' ')).toContain('已分拣（1）')
   expect(document.querySelectorAll('.workflow-order')).toHaveLength(20)
   expect(document.querySelector('.workflow-order')!.textContent).toContain('订单商品标题')

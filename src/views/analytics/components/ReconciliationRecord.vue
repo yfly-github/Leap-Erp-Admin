@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, FileText } from 'lucide-vue-next'
 import type { ReconciliationRecord } from '../../../types/reconciliation'
 import { formatDate } from '../../../utils/format'
+import { financialReasonInfo } from '../../../utils/financialReason'
 import { isZeroAmount } from '../../../utils/reconciliation'
 import { settlementAmountTone } from '../../../utils/settlement'
 import ReconciliationMoney from './ReconciliationMoney.vue'
@@ -10,6 +11,7 @@ import ReconciliationMoney from './ReconciliationMoney.vue'
 const props = withDefaults(defineProps<{ row: ReconciliationRecord; nested?: boolean }>(), {
   nested: false,
 })
+const reasonInfo = computed(() => financialReasonInfo(props.row.reason))
 const tone = computed(() => settlementAmountTone(props.row.net_amount))
 const mainFees = computed(() =>
   props.row.items.filter(
@@ -83,7 +85,11 @@ const icon = computed(() =>
       >
         <p v-if="!nested && row.article">{{ row.article }}</p>
         <span v-if="!nested && row.ordered_at">下单 {{ formatDate(row.ordered_at) }}</span>
-        <p v-if="row.reason">{{ row.reason }}</p>
+        <template v-if="reasonInfo">
+          <p :title="reasonInfo.description">{{ reasonInfo.label }}</p>
+          <span>WB原文：{{ row.reason }}</span>
+        </template>
+        <p v-else-if="row.reason">{{ row.reason }}</p>
       </div>
       <dl
         v-if="mainFees.length"

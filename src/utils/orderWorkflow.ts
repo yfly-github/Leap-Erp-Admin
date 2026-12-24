@@ -5,6 +5,8 @@ import { serializeCsv } from './orderExport'
 import { formatDate } from './format'
 
 export function workflowStatusLabel(status: string | null | undefined, supplier?: string | null) {
+  if (status === 'canceled' && supplier === 'cancel') return '卖家取消'
+  if (status === 'canceled_by_carrier' || supplier === 'cancel_carrier') return '承运商取消'
   if (status === 'waiting' && supplier === 'complete') return '已交运，WB待接收'
   return statusLabels[status || ''] || status || '状态未提供'
 }

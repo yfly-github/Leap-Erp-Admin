@@ -1,4 +1,5 @@
 import type { ReconciliationOrder } from '../types/reconciliation'
+import { financialReasonInfo, explicitlyReportsSellerCancellation } from './financialReason'
 import { statusLabels, statusDescriptions } from './labels'
 
 type TypeLabel = {
@@ -50,12 +51,32 @@ export function reconciliationOrderType(order: ReconciliationOrder): TypeLabel {
       tone: 'neutral',
       description: 'WB或商家阶段明确标记为承运商取消。',
     }
-  if (status === 'canceled' || order.supplier_status === 'cancel')
+  const sellerReason = order.records.find((row) => explicitlyReportsSellerCancellation(row.reason))
+  if (order.supplier_status === 'cancel' || (status === 'canceled' && sellerReason))
     return {
       label: '卖家取消',
       tone: 'seller',
-      description: statusDescriptions.canceled!,
+      description:
+        (sellerReason
+          ? '财务报表明确记载：' + sellerReason.reason
+          : '商家阶段 supplierStatus=cancel。') +
+        '这是平台的取消处理标记，不等于确认由卖家手动操作；是否逾期自动取消仍以平台原因和事件记录为准。罚款金额单独按财务记录核对。',
     }
+  if (status === 'canceled') {
+    const cancellationDelivery = order.records.some((row) => financialReasonInfo(row.reason))
+    return {
+      label: cancellationDelivery ? '取消未购买' : '已取消',
+      tone: 'neutral',
+      description:
+        '当前原始状态 wbStatus=canceled；WB通用接口文档将其列为卖家取消，但本单商家阶段为' +
+        (order.supplier_status || '未提供') +
+        '，没有明确的取消操作事件。' +
+        (cancellationDelivery
+          ? '报表记载的是取消未购买时的物流费用，不能据运输方向确认发起方。'
+          : '') +
+        '此处保留已取消事实，不认定为买家主动取消或卖家手动取消。',
+    }
+  }
   if (!status)
     return {
       label: '状态待同步',

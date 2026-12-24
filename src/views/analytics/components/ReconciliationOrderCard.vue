@@ -149,11 +149,21 @@ const title = computed(() => {
     </summary>
     <div class="recon-order-content">
       <div
-        v-if="order.article || order.ordered_at"
+        v-if="order.article || order.ordered_at || order.wb_status || order.supplier_status"
         class="recon-order-context"
       >
         <span v-if="order.article">{{ order.article }}</span>
         <small v-if="order.ordered_at">下单 {{ formatDate(order.ordered_at) }}</small>
+        <small
+          v-if="order.wb_status || order.supplier_status"
+          class="recon-order-status-source"
+          title="来自WB订单API的当前状态，不等于记录了谁手动取消；自动关闭需结合取消原因和历史事件确认。"
+        >
+          WB状态码：
+          <code>{{ order.wb_status || '未提供' }}</code>
+          · 商家阶段码：
+          <code>{{ order.supplier_status || '未提供' }}</code>
+        </small>
       </div>
       <div class="recon-order-source-heading">
         <h4>

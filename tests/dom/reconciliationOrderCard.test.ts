@@ -118,7 +118,7 @@ test('orders without synced products keep their article as a visible fallback', 
 
 test.each([
   ['sold', 'complete', '已签收'],
-  ['canceled', 'complete', '卖家取消'],
+  ['canceled', 'complete', '已取消'],
   ['canceled', 'cancel', '卖家取消'],
   ['declined_by_client', 'new', '买家取消'],
   ['canceled_by_client', 'complete', '买家拒收'],
@@ -161,13 +161,13 @@ test('seller cancellation has a distinct color role and unknown cancellation is 
     view.querySelector('[aria-label="订单类型：卖家取消"]')!.classList.contains('seller'),
   ).toBe(true)
 })
-test('WB canceled is seller cancellation even when the supplier stage remains complete', () => {
+test('a general canceled code keeps its raw meaning without claiming the seller acted', () => {
   const view = mount({ ...order, wb_status: 'canceled', supplier_status: 'complete' })
-  const badge = view.querySelector('[aria-label="订单类型：卖家取消"]')!
-  expect(badge.classList.contains('seller')).toBe(true)
-  expect(badge.getAttribute('title')).toContain('WB中国区')
+  const badge = view.querySelector('[aria-label="订单类型：已取消"]')!
+  expect(badge.classList.contains('seller')).toBe(false)
+  expect(badge.getAttribute('title')).toContain('canceled')
   expect(view.querySelector('[aria-label="订单类型：买家取消"]')).toBeNull()
-  expect(view.querySelector('.recon-order-types')!.textContent).not.toContain('待核实')
+  expect(view.querySelector('[aria-label="订单类型：卖家取消"]')).toBeNull()
 })
 
 test('a canceled order without a posted penalty never promises an exemption or becomes buyer cancellation', () => {
@@ -178,7 +178,7 @@ test('a canceled order without a posted penalty never promises an exemption or b
     penalty_amount: '0',
     net_amount: '-19.40',
   })
-  expect(view.querySelector('[aria-label="订单类型：卖家取消"]')).not.toBeNull()
+  expect(view.querySelector('[aria-label="订单类型：已取消"]')).not.toBeNull()
   expect(view.querySelector('.recon-order-penalty-note')!.textContent).toContain('暂未记罚款')
   expect(view.querySelector('.recon-order-penalty-note')!.getAttribute('title')).toContain(
     '不代表免罚',
@@ -198,4 +198,45 @@ test('posted penalties and logistics are distinct deductions without being recal
   expect(view.querySelector('.recon-order-metrics')!.textContent).toContain('已记罚款')
   expect(view.querySelector('.recon-order-metrics .negative')!.textContent).toContain('-58.06')
   expect(view.querySelector('.recon-order-penalty-note')).toBeNull()
+})
+
+test.each([
+  ['canceled', '取消未购买'],
+  ['canceled_by_client', '买家拒收'],
+])(
+  'the same cancellation-delivery reason does not erase the difference between %s and client refusal',
+  (status, expected) => {
+    const detail = { ...record('1589341818', '-33.80', '配送'), reason: '取消时给客户' }
+    const view = mount({
+      ...order,
+      order_id: status === 'canceled' ? 6096313812 : 6356161421,
+      wb_status: status,
+      supplier_status: 'complete',
+      net_amount: '-33.80',
+      sales_amount: '0',
+      penalty_amount: '0',
+      logistics_amount: '33.80',
+      records: [detail],
+    })
+    expect(view.querySelector('[aria-label="订单类型：' + expected + '"]')).not.toBeNull()
+    expect(view.querySelector('[aria-label="订单类型：卖家取消"]')).toBeNull()
+    expect(view.querySelector('.recon-record-context')!.textContent).toContain(
+      '取消未购买 · 发往买家',
+    )
+    expect(view.querySelector('.recon-record-context')!.textContent).toContain(
+      'WB原文：取消时给客户',
+    )
+    expect(view.querySelector('.recon-order-value')!.textContent).toContain('-33.80')
+  },
+)
+test('explicit seller-cancellation text in a report is evidence even without a supplier cancel flag', () => {
+  const view = mount({
+    ...order,
+    wb_status: 'canceled',
+    supplier_status: 'complete',
+    records: [
+      { ...record('1', '-58.06', '罚款及附加费用'), reason: 'FBS罚款：未完成订单（卖家取消）' },
+    ],
+  })
+  expect(view.querySelector('[aria-label="订单类型：卖家取消"]')).not.toBeNull()
 })

@@ -11,7 +11,7 @@ export const statusLabels: Record<string, string> = {
   waiting: '待交付 WB',
   sorted: '已分拣',
   sold: '已签收',
-  canceled: '卖家取消',
+  canceled: '已取消',
   canceled_by_carrier: '承运商取消',
   canceled_by_client: '买家拒收（平台标记）',
   declined_by_client: '买家取消',
@@ -29,7 +29,7 @@ export const statusDescriptions: Record<string, string> = {
   canceled_by_client:
     'WB 文档定义为收货时取消/拒收，页面按平台状态单独展示。但 WB 官方说明该状态也可能包含其他买家取消原因，因此这不是已核实的拒收原因，需结合平台订单详情或物流记录确认。原始状态码 canceled_by_client。',
   canceled:
-    '按WB中国区FBS接口定义，wbStatus=canceled 表示卖家取消；supplierStatus=cancel 也是卖家取消标记。取消分类不代表已产生罚款，实际罚款金额与原因以已发布财务报表为准。',
+    'WB通用接口文档把 canceled 列为卖家取消，但状态码本身不是谁手动操作取消的事件记录。应结合商家阶段、平台取消原因与报表原文核对；无法从罚款金额或运输方向推定发起方。实际罚款以已发布财务明细为准。',
 }
 
 export const supplierLabels: Record<string, string> = {
