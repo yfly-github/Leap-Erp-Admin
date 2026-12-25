@@ -12,7 +12,20 @@ export interface SettlementCurrency {
   reasons: string[]
   last_report_date: string | null
   synced_at: string | null
-  fees: { field: string; label: string; amount: string | null; missing_rows: number }[]
+  fees: {
+    field: string
+    label: string
+    category?: string
+    amount: string | null
+    missing_rows: number
+  }[]
+  included_fees?: {
+    field: string
+    label: string
+    amount: string | null
+    reported_rows: number
+    missing_rows: number
+  }[]
 }
 export interface OrderSettlement {
   pending_event?: 'sale_unbilled' | 'return_unbilled' | null
@@ -37,6 +50,21 @@ export interface NetSettlementSummary {
     payout_amount: string
     fee_amount: string
     net_amount: string
+    fee_categories?: { category: string; label: string; amount: string }[]
+    fees?: { field: string; label: string; category: string; amount: string }[]
+    included_categories?: {
+      category: string
+      label: string
+      amount: string | null
+      missing_rows: number
+    }[]
+    included_fees?: {
+      field: string
+      label: string
+      amount: string | null
+      reported_rows: number
+      missing_rows: number
+    }[]
   }[]
 }
 

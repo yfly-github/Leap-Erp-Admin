@@ -3,6 +3,15 @@
   flex-direction: column;
   gap: 16px;
 }
+.analytics-section-title {
+  margin: 6px 0 -6px;
+  padding-left: 10px;
+  border-left: 3px solid #4f6df0;
+  color: #344d6d;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
 .analytics-controls {
   padding: 22px 24px;
 }
@@ -128,7 +137,11 @@
   display: grid;
   grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.4fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+}
+.dashboard-money-grid > .panel {
+  display: flex;
+  flex-direction: column;
 }
 .account-panel,
 .financial-overview {
@@ -136,6 +149,7 @@
   overflow: hidden;
 }
 .account-list {
+  flex: 1;
   padding: 0 22px;
 }
 .account-item {
@@ -160,7 +174,7 @@
   display: block;
   margin: 13px 0 17px;
   color: #243b5b;
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -519,26 +533,31 @@
   background: #edf8f3;
 }
 .reconciliation-equation {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
   padding-top: 13px;
   color: #8595ae;
   font-size: 10px;
-  line-height: 1.8;
+  line-height: 1.6;
 }
 .reconciliation-equation > span {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px 8px;
+  padding: 9px 12px;
+  border: 1px solid #e8edf6;
+  border-radius: 7px;
+  background: #fbfcfe;
 }
 .reconciliation-equation b {
+  margin-left: auto;
   color: #45617e;
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .reconciliation-equation .reconciliation-target b {
   color: #32977e;

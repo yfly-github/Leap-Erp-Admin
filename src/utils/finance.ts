@@ -1,5 +1,6 @@
 /** Preserve decimal digits returned by the financial backend when formatting. */
-export function formatDecimalAmount(value: string, currency: string) {
+export function formatDecimalAmount(value: string | null | undefined, currency: string) {
+  if (typeof value !== 'string') return '—'
   const match = value.match(/^(-?)(\d+)(?:\.(\d+))?$/)
   if (!match) return '—'
   const [, sign, whole, fraction = ''] = match

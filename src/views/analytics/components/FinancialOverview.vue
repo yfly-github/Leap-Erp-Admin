@@ -27,27 +27,26 @@ const report = computed(() => props.finance?.amounts.find((row) => row.currency 
 const summary = computed(() => props.finance?.net_settlement)
 const net = computed(() => summary.value?.amounts.find((row) => row.currency === currency.value))
 const feeImpact = computed(() => deductionImpact(net.value?.fee_amount))
+const feeSharePercent = computed(() => {
+  if (!net.value || feeImpact.value === null) return null
+  const payout = Number(net.value.payout_amount)
+  const fee = Number(feeImpact.value)
+  if (!Number.isFinite(payout) || !Number.isFinite(fee) || payout === 0) return null
+  return Math.min(100, Math.max(0, (Math.abs(fee) / Math.abs(payout)) * 100))
+})
+const activeFees = computed(
+  () => net.value?.fees?.filter((fee) => !/^[-+]?0+(?:\.0+)?$/.test(fee.amount)) || [],
+)
+const activeIncludedFees = computed(
+  () =>
+    net.value?.included_fees?.filter(
+      (fee) => fee.amount !== null && !/^[-+]?0+(?:\.0+)?$/.test(fee.amount),
+    ) || [],
+)
 const active = computed(() =>
   props.finance?.sync.some((row) => ['queued', 'running'].includes(row.status)),
 )
 const failures = computed(() => props.finance?.sync.filter((row) => row.status === 'failed') || [])
-const metrics = [
-  {
-    key: 'sales_amount',
-    label: '销售金额',
-    help: '所选订单匹配到的已发布销售明细金额，不是下单总额。',
-  },
-  {
-    key: 'payout_amount',
-    label: '报表结算回款',
-    help: '当前筛选订单全部已匹配报表明细的 forPay 销售减退货，可能包含尚未纳入完整核算的记录。已含佣金和支付手续费，未减物流等另扣费用，不表示已提现；与上方仅已核算订单的回款范围可能不同。',
-  },
-  {
-    key: 'refund_amount',
-    label: '退款金额',
-    help: '所选订单已发布财务日报中的退货金额；尚未记账的退款不计入。',
-  },
-] as const
 </script>
 
 <template>
@@ -100,6 +99,25 @@ const metrics = [
         >
           {{ net ? formatDecimalAmount(net.net_amount, currency) : '—' }}
         </strong>
+        <small
+          v-if="summary"
+          class="financial-coverage"
+        >
+          已核算 {{ summary.calculated_orders }} 笔
+          <span v-if="summary.pending_orders">· 其余待财务明细</span>
+        </small>
+        <div
+          v-if="feeSharePercent !== null"
+          class="financial-fee-share"
+        >
+          <div
+            class="financial-fee-share-track"
+            aria-hidden="true"
+          >
+            <span :style="{ width: feeSharePercent + '%' }" />
+          </div>
+          <span>另扣费用占回款 {{ feeSharePercent.toFixed(1) }}%</span>
+        </div>
       </div>
       <dl
         v-if="net"
@@ -136,44 +154,44 @@ const metrics = [
     </div>
 
     <div
-      class="financial-progress"
-      aria-label="订单核算进度"
+      v-if="net"
+      class="financial-breakdown"
     >
-      <span class="financial-calculated">
-        <i />
-        <span>已核算</span>
-        <b>{{ summary?.calculated_orders ?? '—' }}</b>
-        笔
-      </span>
-      <span class="financial-pending">
-        <i />
-        <span>待明细</span>
-        <b>{{ summary?.pending_orders ?? '—' }}</b>
-        笔
-      </span>
-      <span
-        v-if="summary?.fees_only_orders"
-        class="financial-fees-only"
-      >
-        含 {{ summary.fees_only_orders }} 笔仅记费用
-        <HelpTooltip
-          text="包含在已核算订单数内，不另外累加。这部分订单当前只有已发布费用；后续销售、退货或调整明细可能改变核算结果。"
-        />
-      </span>
+      <details class="financial-breakdown-details">
+        <summary>查看费用组成</summary>
+        <dl>
+          <div>
+            <dt>销售结算</dt>
+            <dd>{{ formatDecimalAmount(net.sales_settlement, currency) }}</dd>
+          </div>
+          <div>
+            <dt>退货结算</dt>
+            <dd>
+              {{ formatDecimalAmount(deductionImpact(net.return_settlement) || '0', currency) }}
+            </dd>
+          </div>
+          <div
+            v-for="fee in activeFees"
+            :key="fee.field"
+          >
+            <dt>{{ fee.label }}</dt>
+            <dd :class="settlementAmountTone(deductionImpact(fee.amount))">
+              {{ formatDecimalAmount(deductionImpact(fee.amount) || '0', currency) }}
+            </dd>
+          </div>
+          <div
+            v-for="fee in activeIncludedFees"
+            :key="fee.field"
+          >
+            <dt>{{ fee.label }}（已含或参考）</dt>
+            <dd>{{ formatDecimalAmount(fee.amount!, currency) }}</dd>
+          </div>
+        </dl>
+        <p v-if="!net.fees">逐项费用明细尚未更新。</p>
+        <p v-else-if="!activeFees.length">当前没有另扣费用。</p>
+      </details>
     </div>
 
-    <dl class="financial-metric-row">
-      <div
-        v-for="metric in metrics"
-        :key="metric.key"
-      >
-        <dt>
-          {{ metric.label }}
-          <HelpTooltip :text="metric.help" />
-        </dt>
-        <dd>{{ report ? formatDecimalAmount(report[metric.key], currency) : '—' }}</dd>
-      </div>
-    </dl>
     <footer class="financial-status">
       <span
         v-if="active"
@@ -199,8 +217,15 @@ const metrics = [
 </template>
 
 <style scoped>
+.financial-overview {
+  display: flex;
+  flex-direction: column;
+}
 .financial-overview .dashboard-panel-heading {
   padding: 16px 20px;
+}
+.financial-net {
+  flex: 1;
 }
 .financial-heading-title,
 .financial-heading-title h2 {
@@ -257,6 +282,33 @@ const metrics = [
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.financial-coverage {
+  display: block;
+  margin-top: 7px;
+  color: #8e9d97;
+  font-size: 10px;
+}
+.financial-fee-share {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: 360px;
+  color: #8e9d97;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.financial-fee-share-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #eef2f0;
+  overflow: hidden;
+}
+.financial-fee-share-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #d98a5f;
+}
 .financial-equation {
   display: grid;
   gap: 13px;
@@ -296,64 +348,45 @@ const metrics = [
   color: #a0acba;
   font-size: 11px;
 }
-.financial-progress {
+.financial-breakdown {
+  padding: 14px 20px 16px;
+  border-top: 1px solid #edf1f0;
+}
+.financial-breakdown-details .negative {
+  color: #c75e54;
+}
+.financial-breakdown-details .positive {
+  color: #32977e;
+}
+.financial-breakdown-details .neutral {
+  color: #7d9186;
+}
+.financial-breakdown-details {
+  color: #6d8291;
+  font-size: 11px;
+}
+.financial-breakdown-details summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.financial-breakdown-details dl {
+  margin: 10px 0 0;
+  max-width: 560px;
+}
+.financial-breakdown-details dl > div {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 20px;
-  padding: 11px 20px;
-  border-bottom: 1px solid #edf1f6;
-  color: #8b9ab0;
-  font-size: 10px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid #f0f3f2;
 }
-.financial-progress > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.financial-progress i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #51a48e;
-}
-.financial-pending i {
-  background: #d9a262;
-}
-.financial-progress b {
-  color: #526c8d;
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.financial-progress .financial-fees-only {
-  margin-left: auto;
-  color: #97a4b7;
-}
-.financial-metric-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+.financial-breakdown-details dd {
   margin: 0;
-  padding: 16px 20px;
-}
-.financial-metric-row > div + div {
-  padding-left: 16px;
-  border-left: 1px solid #edf1f6;
-}
-.financial-metric-row dt {
-  display: flex;
-  align-items: center;
-  color: #8c9aaf;
-  font-size: 10px;
-}
-.financial-metric-row dd {
-  margin: 7px 0 0;
-  color: #4b6588;
-  font-size: 16px;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  text-align: right;
+}
+.financial-breakdown-details p {
+  margin: 8px 0 0;
 }
 .financial-status {
   display: flex;
@@ -393,37 +426,14 @@ const metrics = [
   }
 }
 @media (max-width: 440px) {
+  .financial-breakdown {
+    padding: 14px 16px;
+  }
   .financial-overview .dashboard-panel-heading {
     padding: 14px 16px;
   }
   .financial-net {
     padding: 16px;
-  }
-  .financial-progress {
-    padding: 10px 16px;
-    gap: 6px 14px;
-  }
-  .financial-progress .financial-fees-only {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-  .financial-metric-row {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 14px 16px;
-  }
-  .financial-metric-row > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .financial-metric-row > div + div {
-    padding: 0;
-    border-left: 0;
-  }
-  .financial-metric-row dd {
-    margin: 0;
   }
   .financial-status {
     padding: 9px 16px;

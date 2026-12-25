@@ -52,7 +52,7 @@ defineEmits<{ inspect: [key: OrderWorkflowKey]; all: [] }>()
 </template>
 <style scoped>
 .workflow-panel {
-  padding: 18px 22px;
+  padding: 12px 22px 14px;
 }
 header,
 header h2,
@@ -64,7 +64,7 @@ header > div {
 header {
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 9px;
 }
 header h2 {
   margin: 0;
@@ -83,14 +83,14 @@ header .btn {
 .workflow-groups {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 .workflow-groups button {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 7px;
-  padding: 11px 14px;
+  gap: 4px 7px;
+  padding: 7px 12px;
   text-align: left;
   border: 1px solid #e8edf6;
   border-radius: 7px;
@@ -107,7 +107,7 @@ header .btn {
 }
 .workflow-groups strong {
   color: #456186;
-  font-size: 22px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -130,10 +130,10 @@ header .btn {
   cursor: default;
 }
 .workflow-panel p {
-  margin: 11px 0 0;
+  margin: 8px 0 0;
   color: #95a2b6;
   font-size: 10px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 @media (max-width: 900px) {
   .workflow-groups {

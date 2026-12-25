@@ -3,6 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import DailyOrderTooltip from './DailyOrderTooltip.vue'
 import HelpTooltip from '../../../components/common/HelpTooltip.vue'
 import type { OrderStatistics } from '../../../types/wb'
+import { dateKey } from '../../../utils/dateRange'
 
 const props = withDefaults(
   defineProps<{
@@ -23,7 +24,12 @@ const series = computed(() => {
   if (!props.available) return []
   const rows = props.data.filter((row) => row.date)
   const start = props.start || rows[0]?.date
-  const end = props.end || rows.at(-1)?.date
+  // When the range is open-ended ("全部"), the backend only returns days that
+  // have orders, so extend the plotted window to today instead of stopping
+  // at the last row — otherwise the most recent (zero-order) days vanish.
+  const todayKey = dateKey(new Date())
+  const lastRowDate = rows.reduce((max, row) => (row.date! > max ? row.date! : max), '')
+  const end = props.end || (lastRowDate < todayKey ? todayKey : lastRowDate) || undefined
   if (!start || !end) return []
   const first = new Date(start + 'T00:00:00')
   const last = new Date(end + 'T00:00:00')

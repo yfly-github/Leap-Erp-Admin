@@ -209,6 +209,7 @@ async function synchronizeFinance() {
     >
       正在更新统计…
     </div>
+    <h2 class="analytics-section-title">订单量</h2>
     <OrderKpis :summary="data?.summary" />
     <p
       v-if="data?.summary.unknown"
@@ -224,6 +225,7 @@ async function synchronizeFinance() {
       @inspect="inspectWorkflow"
       @all="filters.reset"
     />
+    <h2 class="analytics-section-title">资金与核算</h2>
     <div class="dashboard-money-grid">
       <AccountBalancePanel
         :accounts="balances.accounts.value"
@@ -239,6 +241,7 @@ async function synchronizeFinance() {
       @inspect="inspectReconciliation"
       @all="filters.reset"
     />
+    <h2 class="analytics-section-title">趋势与分布</h2>
     <div class="analytics-charts">
       <DailyOrderChart
         :data="data?.daily || []"

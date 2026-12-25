@@ -216,6 +216,39 @@ test('trend hover shows the selected day, clips old dates, and supports keyboard
   )
 })
 
+test('open-ended trend range extends to today instead of stopping at the last data row', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 25, 12))
+  host = document.createElement('div')
+  document.body.append(host)
+  app = createApp(DailyOrderChart, {
+    start: '',
+    end: '',
+    data: [
+      { date: '2026-12-22', count: 1, sold: 0, canceled: 0, returned: 0 },
+      { date: '2026-12-23', count: 2, sold: 1, canceled: 0, returned: 0 },
+    ],
+  })
+  app.mount(host)
+  await flush()
+  const svg = host.querySelector('svg[role="img"]')!
+  vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 255))
+  const canvas = host.querySelector('.daily-chart-canvas') as HTMLElement
+  canvas.dispatchEvent(
+    new PointerEvent('pointermove', { clientX: 758, clientY: 100, bubbles: true }),
+  )
+  await flush()
+  expect(host.querySelector('[role="tooltip"]')!.textContent).toContain('2026/12/25')
+  expect(
+    host.querySelector('[role="tooltip"]')!.textContent?.replace(/\s/g, ''),
+  ).toContain('订单总量0笔')
+  expect(svg.textContent).toContain('12-25')
+  canvas.focus()
+  canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  await flush()
+  expect(host.querySelector('[role="tooltip"]')!.textContent).toContain('2026/12/24')
+})
+
 test('home time basis is a dropdown and cancellation and refusal have separate cards', async () => {
   const queries = await mountAnalytics()
   expect(host!.querySelector('.order-time-toggle')).toBeNull()
