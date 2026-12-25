@@ -12,11 +12,12 @@ export const settlementStatusOptions = [
 export const netAmountOptions: {
   value: NetAmountFilter
   label: string
-  count?: 'all' | 'positive' | 'negative' | 'zero'
+  count?: 'all' | 'positive' | 'negative' | 'nonzero' | 'zero'
 }[] = [
   { value: '', label: '全部金额', count: 'all' },
   { value: 'positive', label: '大于 0', count: 'positive' },
   { value: 'negative', label: '小于 0', count: 'negative' },
+  { value: 'nonzero', label: '不等于 0', count: 'nonzero' },
   { value: 'zero', label: '等于 0', count: 'zero' },
   { value: 'range', label: '自定义区间' },
 ]

@@ -70,7 +70,7 @@ export interface NetSettlementSummary {
 
 export type SettlementStatusFilter =
   '' | 'pending' | 'calculated' | 'incomplete' | 'syncing' | 'fees_only'
-export type NetAmountFilter = '' | 'positive' | 'negative' | 'zero' | 'range'
+export type NetAmountFilter = '' | 'positive' | 'negative' | 'nonzero' | 'zero' | 'range'
 export type NetAmountSort = 'newest' | 'net_asc' | 'net_desc'
 export interface SettlementCounts {
   all: number
@@ -81,6 +81,7 @@ export interface SettlementCounts {
   fees_only: number
   positive: number
   negative: number
+  nonzero: number
   zero: number
   currency: string
 }

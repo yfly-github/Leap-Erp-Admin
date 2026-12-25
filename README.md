@@ -2,16 +2,58 @@
 
 Vue 3 + TypeScript + Vite + Pinia 管理后台，使用 Leap-Erp 后端的 MySQL 多店铺接口。
 
-## 开发
+## 部署与启动
 
-```sh
-npm install
+前端目录为 `D:\python\Leap-Erp-Admin`。先启动相邻的 `Leap-Erp` 后端管理 API
+（`127.0.0.1:8090`），再启动前端。
+
+### Windows 本地开发
+
+```powershell
+cd D:\python\Leap-Erp-Admin
+npm ci
 npm run dev
 ```
 
-默认访问 http://127.0.0.1:5174，开发代理转发到 http://127.0.0.1:8088。
-可以在 `.env.development.local` 设置 `VITE_PROXY_TARGET` 更换后端地址。
+打开 `http://127.0.0.1:5174`。`.env.development.local` 中设置
+`VITE_PROXY_TARGET=http://127.0.0.1:8090`；若文件不存在，先创建并写入这一行。
+Vite 将 `/api/` 代理到该地址。修改前端代码会自动刷新；修改后端代码时需重启后端进程。
 旧配置中的 `VUE_APP_*` 属于 Vue CLI，不会被 Vite 读取。
+
+### 构建与生产部署
+
+```sh
+cd /srv/leap-erp-admin
+npm ci
+npm run build
+```
+
+构建产物在 `dist/`，应由 Nginx 等静态文件服务器提供，不使用 Vite 开发服务器作为生产服务。
+以下是前后端同机部署的 Nginx 路由示例；将站点根目录和域名换成实际配置：
+
+```nginx
+server {
+    listen 80;
+    server_name example.com;
+    root /var/www/leap-erp-admin;
+    index index.html;
+
+    location / { try_files $uri $uri/ /index.html; }
+    location /api/ { proxy_pass http://127.0.0.1:8090; }
+}
+```
+
+Linux 上发布静态文件并检查 Nginx 配置：
+
+```sh
+sudo mkdir -p /var/www/leap-erp-admin
+sudo cp -a dist/. /var/www/leap-erp-admin/
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+生产站点应配置 HTTPS，并让 `/api/` 与页面使用同一域名。若只想在本机检查构建结果，
+可运行 `npm run preview`；该命令仅用于预览，不作为生产部署方式。
 
 后台访问口令使用后端的 `WB_ADMIN_TOKEN`，只在当前浏览器会话中保存。
 店铺 WB API 密钥仅在添加或更新授权时发送给后端，前端不持久保存。
@@ -43,7 +85,6 @@ npm test
 
 提交前运行格式检查和构建。Prettier 会展开 Vue 属性并统一多行排版。
 添加功能时优先复用现有请求层、状态和公共组件，不在 App.vue 中堆积业务逻辑。
-生产环境请通过同源反向代理转发 `/api/` 到后端。
 
 ## 商品价格、评分和媒体
 

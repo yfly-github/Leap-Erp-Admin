@@ -27,7 +27,7 @@ const currency = defineModel<string>('currency', { required: true })
 const minimum = defineModel<string>('minimum', { required: true })
 const maximum = defineModel<string>('maximum', { required: true })
 const sort = defineModel<NetAmountSort>('sort', { required: true })
-function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) {
+function amountCount(key: 'all' | 'positive' | 'negative' | 'nonzero' | 'zero' | undefined) {
   if (!key || !props.counts) return undefined
   if (key !== 'all' && props.counts.currency !== currency.value) return undefined
   return props.counts[key]
@@ -71,7 +71,7 @@ function amountCount(key: 'all' | 'positive' | 'negative' | 'zero' | undefined) 
         :size="12"
         aria-hidden="true"
       >
-        <title>正数、负数和零金额只比较所选币种的已计算订单，未扣采购成本。</title>
+        <title>正数、负数、非零和零金额只比较所选币种的已计算订单，未扣采购成本。</title>
       </Info>
     </span>
     <select

@@ -17,6 +17,10 @@ defineProps<{ stores: OrderStatistics['stores'] }>()
             <th>订单量</th>
             <th>已签收</th>
             <th>已取消</th>
+            <th>卖家取消</th>
+            <th>买家取消</th>
+            <th>承运商取消</th>
+            <th>取消待核对</th>
             <th>拒收 / 退回</th>
             <th>签收占比</th>
           </tr>
@@ -30,6 +34,10 @@ defineProps<{ stores: OrderStatistics['stores'] }>()
             <td>{{ store.count }}</td>
             <td>{{ store.sold }}</td>
             <td>{{ store.canceled }}</td>
+            <td>{{ store.seller_canceled ?? '—' }}</td>
+            <td>{{ store.buyer_canceled ?? '—' }}</td>
+            <td>{{ store.carrier_canceled ?? '—' }}</td>
+            <td>{{ store.canceled_unknown ?? '—' }}</td>
             <td>{{ store.returned }}</td>
             <td>{{ store.count ? ((store.sold / store.count) * 100).toFixed(1) : '0.0' }}%</td>
           </tr>

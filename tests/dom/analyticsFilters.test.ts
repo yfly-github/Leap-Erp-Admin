@@ -159,6 +159,10 @@ test('all analytics filters open once, remain visible as chips, and clearing pre
   await flush()
   expect(queries.at(-1)!.searchParams.has('net_filter')).toBe(false)
   expect(queries.at(-1)!.searchParams.get('date_from')).toBe(originalDate)
+  choose(host!.querySelector('[aria-label="扣费后金额筛选"]')!, 'nonzero')
+  await flush()
+  expect(queries.at(-1)!.searchParams.get('net_filter')).toBe('nonzero')
+  expect(host!.querySelector('[aria-label="移除筛选：扣费后金额：不等于 0 CNY"]')).not.toBeNull()
 })
 
 test('trend hover shows the selected day, clips old dates, and supports keyboard zero-day inspection', async () => {
@@ -168,9 +172,39 @@ test('trend hover shows the selected day, clips old dates, and supports keyboard
     start: '2026-11-25',
     end: '2026-12-24',
     data: [
-      { date: '2026-09-06', count: 7, sold: 4, canceled: 1, returned: 2 },
-      { date: '2026-11-25', count: 3, sold: 1, canceled: 1, returned: 1 },
-      { date: '2026-12-24', count: 2, sold: 1, canceled: 0 },
+      {
+        date: '2026-09-06',
+        count: 7,
+        sold: 4,
+        canceled: 1,
+        seller_canceled: 0,
+        buyer_canceled: 1,
+        carrier_canceled: 0,
+        canceled_unknown: 0,
+        returned: 2,
+      },
+      {
+        date: '2026-11-25',
+        count: 3,
+        sold: 1,
+        canceled: 1,
+        seller_canceled: 1,
+        buyer_canceled: 0,
+        carrier_canceled: 0,
+        canceled_unknown: 0,
+        returned: 1,
+      },
+      {
+        date: '2026-12-24',
+        count: 2,
+        sold: 1,
+        canceled: 0,
+        seller_canceled: 0,
+        buyer_canceled: 0,
+        carrier_canceled: 0,
+        canceled_unknown: 0,
+        returned: 0,
+      },
     ],
   })
   app.mount(host)
@@ -187,17 +221,30 @@ test('trend hover shows the selected day, clips old dates, and supports keyboard
   expect(host.querySelector('[role="tooltip"] .active')!.textContent?.replace(/\s/g, '')).toContain(
     '订单总量3笔',
   )
-  const trendMetric = host.querySelector('[aria-label="趋势指标"]') as HTMLSelectElement
-  choose(trendMetric, 'returned')
+  // Multi-series: all dimensions visible at once, no dropdown switch needed.
+  expect(host.querySelector('[aria-label="趋势指标"]')).toBeNull()
+  expect(host.querySelector('[aria-label="趋势曲线开关"]')).not.toBeNull()
+  const tooltipText = host.querySelector('[role="tooltip"]')!.textContent?.replace(/\s/g, '') ?? ''
+  expect(tooltipText).toContain('订单总量3笔')
+  expect(tooltipText).toContain('卖家取消1笔')
+  expect(tooltipText).toContain('买家取消0笔')
+  expect(tooltipText).toContain('拒收/退回1笔')
+  expect(svg.querySelectorAll('polyline').length).toBeGreaterThanOrEqual(7)
+  // Legend toggle hides a series without affecting others.
+  const sellerLegend = [...host.querySelectorAll('.daily-chart-legend-item')].find((b) =>
+    b.textContent?.includes('卖家取消'),
+  ) as HTMLButtonElement
+  expect(sellerLegend).toBeTruthy()
+  sellerLegend.click()
   await flush()
   canvas.dispatchEvent(
     new PointerEvent('pointermove', { clientX: 48, clientY: 100, bubbles: true }),
   )
   await flush()
-  expect(host.querySelector('[role="tooltip"] .active')!.textContent?.replace(/\s/g, '')).toContain(
-    '拒收/退回1笔',
+  expect(host.querySelector('[role="tooltip"] .dimmed')?.textContent?.replace(/\s/g, '')).toContain(
+    '卖家取消1笔',
   )
-  choose(trendMetric, 'count')
+  sellerLegend.click()
   await flush()
   canvas.dispatchEvent(
     new PointerEvent('pointermove', { clientX: 758, clientY: 100, bubbles: true }),

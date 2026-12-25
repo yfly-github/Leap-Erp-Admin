@@ -195,13 +195,27 @@ export interface OrderStatistics {
     total: number
     sold: number
     canceled: number
+    seller_canceled?: number
+    buyer_canceled?: number
+    carrier_canceled?: number
+    canceled_unknown?: number
     returned: number
     pending: number
     unknown: number
   }
   amounts: OrderReferenceAmount[]
   converted_amounts?: OrderReferenceAmount[]
-  daily: { date: string | null; count: number; sold: number; canceled: number; returned: number }[]
+  daily: {
+    date: string | null
+    count: number
+    sold: number
+    canceled: number
+    seller_canceled?: number
+    buyer_canceled?: number
+    carrier_canceled?: number
+    canceled_unknown?: number
+    returned: number
+  }[]
   distribution: { status: string; count: number }[]
   stores: {
     store_id: number
@@ -209,6 +223,10 @@ export interface OrderStatistics {
     count: number
     sold: number
     canceled: number
+    seller_canceled?: number
+    buyer_canceled?: number
+    carrier_canceled?: number
+    canceled_unknown?: number
     returned: number
   }[]
   timezone_offset: number

@@ -614,13 +614,13 @@
   background: #fff;
   box-shadow: 0 5px 22px #213a5d12;
   pointer-events: none;
-  transform: translateX(-50%);
+  /* Sit beside the crosshair (14px gap) instead of centered on it, so the
+     hovered day's point and guide line stay visible. */
+  margin-left: 14px;
 }
-.daily-chart-tooltip.align-start {
-  transform: translateX(0);
-}
-.daily-chart-tooltip.align-end {
+.daily-chart-tooltip.side-left {
   transform: translateX(-100%);
+  margin-left: -14px;
 }
 .daily-chart-tooltip > strong {
   display: block;
@@ -664,6 +664,43 @@
 .daily-chart-tooltip .active b {
   color: #3c5d9a;
   font-weight: 650;
+}
+.daily-chart-tooltip > div.dimmed {
+  opacity: 0.45;
+}
+.daily-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 0 22px 10px;
+}
+.daily-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #5b6f8f;
+  font-size: 11px;
+  cursor: pointer;
+}
+.daily-chart-legend-item i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.daily-chart-legend-item.off {
+  color: #a8b4c8;
+  text-decoration: line-through;
+}
+.daily-chart-legend-item.off i {
+  background: #d3dae6 !important;
+}
+.daily-chart-legend-item:focus-visible {
+  outline: 2px solid #b6c5ff;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 @media (max-width: 480px) {
   .daily-chart-plot {

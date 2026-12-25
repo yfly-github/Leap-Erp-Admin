@@ -35,8 +35,8 @@ const cards = computed(() => [
     value: props.summary?.canceled,
     icon: XCircle,
     tone: 'neutral',
-    caption: rate(props.summary?.canceled),
-    help: '汇总卖家取消、买家初期取消及承运商取消；买家拒收和瑕疵处理单独统计。取消类型按原始状态码展示，罚款金额按已发布财务明细核对，不根据取消类型推算。',
+    caption: cancellationCaption(props.summary),
+    help: '按发起方拆分：卖家取消只认商家阶段 supplierStatus=cancel；买家取消只认 declined_by_client（买家初期取消）；承运商取消认 canceled_by_carrier 或 cancel_carrier；仅有 wbStatus=canceled 且无明确标记的记为发起方待核对，不直接认定为卖家操作。买家拒收和瑕疵处理单独统计在拒收/退回。罚款金额按已发布财务明细核对，不根据取消类型推算。',
   },
   {
     label: '拒收 / 退回',
@@ -47,6 +47,17 @@ const cards = computed(() => [
     help: '按当前 WB 状态 canceled_by_client（收货时取消/拒收标记）和 defect（瑕疵处理）统计，不代表已确认退回仓库或已完成退款。签收后的财务退款仍以已发布报表核对。',
   },
 ])
+function cancellationCaption(summary?: OrderStatistics['summary']) {
+  if (!summary) return '等待统计'
+  if (
+    summary.seller_canceled == null &&
+    summary.buyer_canceled == null &&
+    summary.carrier_canceled == null &&
+    summary.canceled_unknown == null
+  )
+    return rate(summary.canceled)
+  return `卖家 ${summary.seller_canceled ?? 0} · 买家 ${summary.buyer_canceled ?? 0} · 承运商 ${summary.carrier_canceled ?? 0} · 待核对 ${summary.canceled_unknown ?? 0}`
+}
 function rate(value?: number) {
   return props.summary
     ? '占订单 ' +
