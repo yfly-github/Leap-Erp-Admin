@@ -15,6 +15,7 @@ export interface SettlementCurrency {
   fees: { field: string; label: string; amount: string | null; missing_rows: number }[]
 }
 export interface OrderSettlement {
+  pending_event?: 'sale_unbilled' | 'return_unbilled' | null
   status?: Exclude<SettlementStatusFilter, ''>
   currencies: SettlementCurrency[]
   sync_status: string | null

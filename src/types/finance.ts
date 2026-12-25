@@ -1,3 +1,22 @@
+export interface FinanceVerification {
+  state: 'matched' | 'evidence_pending' | 'reports_incomplete' | 'balance_pending'
+  message: string
+  checked_at: string
+  report_date_from: string | null
+  report_date_to: string | null
+  balance_at: string | null
+  balance_error: string | null
+  next_balance_request_at: string | null
+  groups: {
+    currency: string
+    report_net: string | null
+    detail_net: string | null
+    balance: string | null
+    difference: string | null
+    reports_complete: boolean
+  }[]
+}
+
 export type ExpenseCategory = 'tax' | 'logistics' | 'penalty' | 'other' | 'commission' | 'reference'
 
 export interface ExpenseItem {

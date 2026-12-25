@@ -36,7 +36,11 @@ const overview = computed(() => {
       .map(({ key, label }) => {
         const checkpoint = row[key]
         if (checkpoint.latest && checkpoint.latest.status !== 'success')
-          return label + jobLabels[checkpoint.latest.status]
+          return (
+            label +
+            jobLabels[checkpoint.latest.status] +
+            (checkpoint.latest.phase === 'refresh' ? '（复查全部历史订单）' : '')
+          )
         return (
           label +
           '最近完成 ' +
@@ -92,7 +96,9 @@ const attention = computed(() =>
         </span>
       </summary>
       <div class="order-sync-details">
-        <p>列表展示本地已同步数据；订单同步与财务同步分别完成，签收后可能仍需等待平台发布账单。</p>
+        <p>
+          手动同步订单会复查全部已保存订单的状态、销售和退货，并继续同步财务费用及余额。两阶段均完成后再下载核对；官方未出账的部分保留待出账标记。
+        </p>
         <div
           v-for="row in summaries"
           :key="row.store_id"
@@ -124,7 +130,13 @@ const attention = computed(() =>
             >
               最近任务 #{{ row[resource.key].latest!.id }} ·
               {{ jobLabels[row[resource.key].latest!.status] }}
-              <small>{{ row[resource.key].latest!.processed }} 条已处理</small>
+              <small
+                v-if="resource.key === 'orders' && row.orders.latest?.refreshed_orders != null"
+              >
+                已复查 {{ row.orders.latest.refreshed_orders }} 单 · 新单范围读取
+                {{ row.orders.latest.listed_records || 0 }} 条
+              </small>
+              <small v-else>{{ row[resource.key].latest!.processed }} 次记录处理</small>
             </span>
             <span
               v-else

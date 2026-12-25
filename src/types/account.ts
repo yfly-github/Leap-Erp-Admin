@@ -1,4 +1,5 @@
 export interface AccountSnapshot {
+  refresh_state?: 'refreshed' | 'limited' | 'failed'
   store_id: number
   store_name: string
   balance: {
@@ -23,6 +24,7 @@ export interface AccountSnapshot {
       penalty_total: string | null
       detail_net: string | null
       difference: string | null
+      orphan_reports?: number
       missing_reports: number
       mismatched_reports: number
     }[]

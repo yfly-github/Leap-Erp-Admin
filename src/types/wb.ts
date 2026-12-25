@@ -16,6 +16,17 @@ export type SyncMode = 'incremental' | 'full'
 export type JobStatus = 'queued' | 'running' | 'success' | 'failed'
 
 export interface SyncJob {
+  finance_job_id?: number
+  listed_records?: number | null
+  refreshed_orders?: number | null
+  phase?: string
+  verification?: import('./finance').FinanceVerification | null
+  source_comparison?: {
+    reports: number
+    details: number
+    changed_records: number
+    retired_records: number
+  } | null
   range_from?: string | null
   range_to?: string | null
   product_id?: number
@@ -142,6 +153,17 @@ export interface PriceSnapshot {
 }
 
 export interface OrderCommerce {
+  trade_events?: {
+    saleID: string
+    srid: string
+    date?: string
+    lastChangeDate?: string
+    forPay?: number | string
+    currencyIsoCode4217?: string
+  }[]
+  trade_summary?: { sale_events: number; return_events: number }
+  trade_sync?: 'fresh' | 'unavailable'
+  trade_fetched_at?: string | null
   fetched_at: string
   listing: PriceSnapshot | null
   order_report: PriceSnapshot | null
@@ -165,13 +187,7 @@ export interface OrderStatistics {
       payout_amount: string
       refund_amount: string
     }[]
-    sync: {
-      store_id: number
-      status: JobStatus
-      processed: number
-      error: string | null
-      finished_at: string | null
-    }[]
+    sync: SyncJob[]
     scope: string
     payout_basis: string
   }

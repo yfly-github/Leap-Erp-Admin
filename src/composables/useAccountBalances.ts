@@ -31,11 +31,7 @@ export function useAccountBalances() {
       accounts.value = rows
       const targets = rows.filter((row) => {
         const shop = workspace.stores.find((store) => store.id === row.store_id)
-        return (
-          shop?.enabled &&
-          shop.authorized &&
-          (refresh || !row.fetched_at || Date.now() - Date.parse(row.fetched_at) > 300_000)
-        )
+        return shop?.enabled && shop.authorized && refresh
       })
       const updates = await Promise.allSettled(
         targets.map((row) => refreshAccountBalance(row.store_id, signal)),

@@ -25,7 +25,7 @@ import OrderSettlementSummaryBar from './components/OrderSettlementSummaryBar.vu
 import OrderPageSummary from './components/OrderPageSummary.vue'
 import OrderSettlementDrawer from '../../components/finance/OrderSettlementDrawer.vue'
 import { useOrderViews } from '../../composables/useOrderViews'
-import { useOrderExport } from '../../composables/useOrderExport'
+import { useOrderAuditDownload } from '../../composables/useOrderAuditDownload'
 import OrderStatusLabel from '../../components/orders/OrderStatusLabel.vue'
 import OrderViewSelect from '../../components/orders/OrderViewSelect.vue'
 import OrderSyncStatus from './components/OrderSyncStatus.vue'
@@ -51,7 +51,11 @@ const exportQuery = computed(() => ({
   search: search.value,
   store_id: workspace.selectedStoreId ? Number(workspace.selectedStoreId) : undefined,
 }))
-const { busy: exporting, progress: exportProgress, exportOrders } = useOrderExport(exportQuery)
+const {
+  busy: exporting,
+  progress: exportProgress,
+  exportOrders,
+} = useOrderAuditDownload(exportQuery)
 
 function resetFilters() {
   search.value = ''
@@ -90,7 +94,7 @@ async function synchronize() {
           :size="16"
           :class="{ spin: syncBusy }"
         />
-        同步订单（近 3 个月）
+        同步订单与费用
       </button>
     </div>
     <OrderSyncStatus />
@@ -215,11 +219,11 @@ async function synchronize() {
         class="btn order-export-button"
         type="button"
         :disabled="exporting || loading || !!error || !total"
-        title="导出当前店铺和筛选条件的全部订单，包含全部页"
+        title="下载当前筛选的全部订单、逐条费用和销售退货事件；ZIP内的CSV可用Excel打开"
         @click="exportOrders"
       >
         <Download :size="14" />
-        {{ exporting ? '正在导出 ' + exportProgress : '导出筛选结果' }}
+        {{ exporting ? '正在导出 ' + exportProgress : '下载订单核对包' }}
       </button>
     </div>
     <div

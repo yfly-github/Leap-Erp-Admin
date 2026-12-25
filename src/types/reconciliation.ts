@@ -16,6 +16,8 @@ export interface ReconciliationCategory {
   net_amount: string | null
 }
 export interface ReconciliationGroup {
+  verification?: import('./finance').FinanceVerification | null
+  sync_status?: import('./wb').JobStatus | null
   store_id: number
   store_name: string
   currency: string

@@ -25,6 +25,7 @@ import DailyOrderChart from './components/DailyOrderChart.vue'
 import StatusDistribution from './components/StatusDistribution.vue'
 import AccountBalancePanel from './components/AccountBalancePanel.vue'
 import FinancialOverview from './components/FinancialOverview.vue'
+import FinanceSyncStatus from './components/FinanceSyncStatus.vue'
 import OrderKpis from './components/OrderKpis.vue'
 import OrderAmounts from './components/OrderAmounts.vue'
 import StoreComparison from './components/StoreComparison.vue'
@@ -189,6 +190,10 @@ async function synchronizeFinance() {
           />
         </template>
       </OrderFilters>
+      <FinanceSyncStatus
+        :jobs="data?.finance.sync || []"
+        :accounts="balances.accounts.value"
+      />
     </section>
     <div
       v-if="error"

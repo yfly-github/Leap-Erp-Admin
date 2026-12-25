@@ -84,6 +84,12 @@ function checkDescription(row: AccountSnapshot) {
         >
           {{ row.error }}
         </p>
+        <p
+          v-if="row.reports.date_to"
+          class="account-updated"
+        >
+          财务报表截至 {{ row.reports.date_to }} · 与余额分别更新
+        </p>
         <div
           v-for="check in row.reports.amounts"
           :key="check.currency"
@@ -101,16 +107,23 @@ function checkDescription(row: AccountSnapshot) {
           <div
             :class="[
               'report-check-state',
-              { warning: check.difference === null || check.mismatched_reports > 0 },
+              {
+                warning:
+                  check.difference === null ||
+                  check.mismatched_reports > 0 ||
+                  Boolean(check.orphan_reports),
+              },
             ]"
           >
             <span>
               {{
-                check.difference === null
-                  ? '明细待补全'
-                  : check.mismatched_reports
-                    ? '明细存在差额'
-                    : '报表与明细金额一致'
+                check.orphan_reports
+                  ? '存在缺少报表汇总的明细'
+                  : check.difference === null
+                    ? '明细待补全'
+                    : check.mismatched_reports
+                      ? '明细存在差额'
+                      : '报表与明细金额一致'
               }}
             </span>
             <HelpTooltip

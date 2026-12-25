@@ -25,7 +25,10 @@ watch(
   { immediate: true },
 )
 const group = computed(() => groups.value.find((row) => key(row) === selected.value))
+const pendingEvidence = computed(() => group.value?.verification?.state === 'evidence_pending')
 const stateLabel = computed(() => {
+  if (['queued', 'running'].includes(group.value?.sync_status || '')) return '财务核对中'
+  if (pendingEvidence.value) return '差额待官方凭证'
   if (group.value?.status === 'explained')
     return isZeroAmount(group.value.difference) ? '账面已对平' : '差额已解释'
   return group.value?.status === 'unexplained' ? '存在未解释差额' : '数据待补全'
@@ -125,7 +128,9 @@ const stateLabel = computed(() => {
         group.balance_error ||
         (group.status === 'incomplete'
           ? '部分金额或账户数据尚未完整，暂不能判定对平。'
-          : '余额或报表存在差异，请打开对账明细核查。')
+          : pendingEvidence
+            ? `已获取本次最新可用报表（截至 ${group.report_date_to}），差额待官方凭证，未计入订单或费用。`
+            : '余额或报表存在差异，请手动同步财务后查看核对结果。')
       }}
       <span v-if="group.report_mismatched_count">
         {{ group.report_mismatched_count }} 份报表金额不一致。

@@ -45,7 +45,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             store.id,
             store.product_count,
             store.order_count,
-            store.jobs.map((job) => [job.id, job.status]),
+            store.jobs.map((job) => [job.id, job.status, job.phase, job.processed, job.error]),
           ]),
         )
 

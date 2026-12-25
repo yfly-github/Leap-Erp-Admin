@@ -33,7 +33,13 @@ defineEmits<{ open: [] }>()
       v-if="!settlement?.currencies.length"
       class="muted"
     >
-      待结算
+      {{
+        settlement?.pending_event === 'sale_unbilled'
+          ? '已成交 · 待出账'
+          : settlement?.pending_event === 'return_unbilled'
+            ? '已退货 · 待冲回'
+            : '待结算'
+      }}
     </span>
     <small
       v-if="
