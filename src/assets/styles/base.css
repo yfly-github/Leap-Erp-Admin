@@ -73,6 +73,43 @@ input::placeholder,
 textarea::placeholder {
   color: #a2aabb;
 }
+/* Unified native dropdown: custom chevron, hover/focus states, option tint.
+   Selects that already render their own icon (e.g. .store-filter) opt out by
+   resetting `background` — the shorthand clears the chevron image. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238c9cba' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+select:hover:not(:disabled) {
+  border-color: #bfcbeb;
+}
+select:focus {
+  border-color: var(--primary);
+}
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+select option {
+  padding: 6px 10px;
+  color: var(--text);
+  background: #fff;
+}
+select option:checked {
+  background: #eef2ff;
+  color: var(--primary);
+}
+select option:disabled {
+  color: #a2aabb;
+}
 input[type='checkbox'] {
   accent-color: var(--primary);
   width: 15px;

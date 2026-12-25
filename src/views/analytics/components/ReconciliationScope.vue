@@ -79,11 +79,11 @@ const filters = computed(() => inheritedOrderFilters(props.query))
 .recon-shared-period select {
   width: 100%;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 28px 0 10px;
   color: #526b8c;
   font-size: 12px;
   border-color: #dfe6ef;
-  background: #fff;
+  background-color: #fff;
 }
 .recon-shared-period p {
   margin: 10px 0 0;

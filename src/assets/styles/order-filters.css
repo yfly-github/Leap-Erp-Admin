@@ -22,7 +22,7 @@
 }
 .order-time-select {
   min-height: var(--order-filter-control-height);
-  padding: 7px 9px;
+  padding: 7px 26px 7px 9px;
   font-size: 11px;
 }
 .order-filter-actions {
@@ -63,7 +63,7 @@
   width: 100%;
   min-width: 0;
   height: var(--order-filter-control-height);
-  padding: 7px 10px;
+  padding: 7px 26px 7px 10px;
   font-size: 11px;
   color: #4c6283;
   background-color: #fff;

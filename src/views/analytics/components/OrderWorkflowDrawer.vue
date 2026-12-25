@@ -240,7 +240,7 @@ const changed = computed(() => data.value && data.value.total !== expected.value
   min-width: 0;
   height: 36px;
   font-size: 12px;
-  padding: 0 9px;
+  padding: 0 28px 0 9px;
 }
 .workflow-breakdown {
   display: flex;

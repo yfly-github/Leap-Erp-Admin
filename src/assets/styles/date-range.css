@@ -119,10 +119,10 @@
 }
 .range-calendar-heading select {
   border: 0;
-  padding: 4px;
+  padding: 4px 20px 4px 4px;
   font-size: 12px;
   color: #627899;
-  background: transparent;
+  background-color: transparent;
 }
 .range-weekdays {
   display: grid;
