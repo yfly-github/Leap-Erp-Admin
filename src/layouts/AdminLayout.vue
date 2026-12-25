@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
@@ -10,6 +10,7 @@ import {
   ChevronDown,
   LogOut,
   Package,
+  X,
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
@@ -48,11 +49,57 @@ const nav = [
 
 let timer: ReturnType<typeof setInterval>
 
-function logout() {
+const showLogoutConfirm = ref(false)
+const logoutPanel = ref<HTMLElement | null>(null)
+const cancelLogoutButton = ref<HTMLButtonElement | null>(null)
+let logoutTrigger: HTMLElement | null = null
+let previousBodyOverflow = ''
+
+function openLogoutConfirm(event: MouseEvent) {
+  logoutTrigger = event.currentTarget as HTMLElement
+  showLogoutConfirm.value = true
+  void nextTick(async () => {
+    previousBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', handleLogoutKeydown)
+    cancelLogoutButton.value?.focus()
+  })
+}
+
+function closeLogoutConfirm() {
+  document.removeEventListener('keydown', handleLogoutKeydown)
+  document.body.style.overflow = previousBodyOverflow
+  showLogoutConfirm.value = false
+  logoutTrigger?.focus()
+}
+
+function handleLogoutKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closeLogoutConfirm()
+    return
+  }
+  if (event.key !== 'Tab' || !logoutPanel.value) return
+  const focusable = [
+    ...logoutPanel.value.querySelectorAll<HTMLElement>('button:not(:disabled)'),
+  ]
+  const first = focusable[0]
+  const last = focusable.at(-1)
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last?.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first?.focus()
+  }
+}
+
+function confirmLogout() {
+  document.removeEventListener('keydown', handleLogoutKeydown)
+  document.body.style.overflow = previousBodyOverflow
+  showLogoutConfirm.value = false
   workspace.clear()
-
   auth.logout()
-
   void router.replace('/login')
 }
 
@@ -68,7 +115,13 @@ onMounted(async () => {
   }, 6000)
 })
 
-onUnmounted(() => clearInterval(timer))
+onUnmounted(() => {
+  clearInterval(timer)
+  if (showLogoutConfirm.value) {
+    document.removeEventListener('keydown', handleLogoutKeydown)
+    document.body.style.overflow = previousBodyOverflow
+  }
+})
 </script>
 
 <template>
@@ -123,7 +176,7 @@ onUnmounted(() => clearInterval(timer))
 
       <button
         class="account"
-        @click="logout"
+        @click="openLogoutConfirm"
       >
         <span class="avatar">管</span>
 
@@ -262,5 +315,127 @@ onUnmounted(() => clearInterval(timer))
         </footer>
       </main>
     </div>
+
+    <Teleport to="body">
+      <div
+        v-if="showLogoutConfirm"
+        class="logout-confirm-backdrop"
+        @click.self="closeLogoutConfirm"
+      >
+        <section
+          ref="logoutPanel"
+          class="logout-confirm"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+          aria-describedby="logout-confirm-desc"
+        >
+          <button
+            type="button"
+            class="icon-button logout-confirm-close"
+            aria-label="取消退出"
+            @click="closeLogoutConfirm"
+          >
+            <X :size="18" />
+          </button>
+
+          <span class="logout-confirm-icon">
+            <LogOut :size="22" />
+          </span>
+
+          <h2 id="logout-confirm-title">确认退出工作台？</h2>
+          <p id="logout-confirm-desc">
+            本次登录会话将被清除，需要重新登录后才能继续使用。店铺授权与已同步数据不受影响。
+          </p>
+
+          <div class="logout-confirm-actions">
+            <button
+              ref="cancelLogoutButton"
+              type="button"
+              class="btn"
+              @click="closeLogoutConfirm"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              class="btn danger"
+              @click="confirmLogout"
+            >
+              确认退出
+            </button>
+          </div>
+        </section>
+      </div>
+    </Teleport>
   </div>
 </template>
+
+<style scoped>
+.logout-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(21 33 60 / 32%);
+  backdrop-filter: blur(2px);
+}
+
+.logout-confirm {
+  position: relative;
+  width: min(380px, 100%);
+  padding: 28px 26px 24px;
+  border: 1px solid #e6ebf4;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(23 36 61 / 22%);
+  text-align: center;
+}
+
+.logout-confirm-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.logout-confirm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  color: #b66d64;
+  background: #fff1ee;
+}
+
+.logout-confirm h2 {
+  margin: 0 0 8px;
+  color: #243b5b;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.logout-confirm p {
+  margin: 0;
+  color: #8291a9;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.logout-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.logout-confirm-actions .btn {
+  min-width: 96px;
+  padding: 10px 18px;
+  font-size: 12px;
+}
+</style>

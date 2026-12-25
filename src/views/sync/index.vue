@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { fetchJobs, retryJob } from '../../api/wb'
@@ -9,6 +9,7 @@ import { formatDate } from '../../utils/format'
 import { jobLabels, productActionLabels, resourceLabels } from '../../utils/labels'
 import type { SyncJob } from '../../types/wb'
 import EmptyState from '../../components/common/EmptyState.vue'
+import Pagination from '../../components/common/Pagination.vue'
 
 const workspace = useWorkspaceStore()
 const { selectedStoreId } = storeToRefs(workspace)
@@ -17,6 +18,12 @@ const jobs = ref<SyncJob[]>([])
 const loading = ref(false)
 const error = ref('')
 const retrying = ref<number | null>(null)
+const page = ref(1)
+const pageSize = ref(20)
+const totalPages = computed(() => Math.max(1, Math.ceil(jobs.value.length / pageSize.value)))
+const pagedJobs = computed(() =>
+  jobs.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value),
+)
 let timer: ReturnType<typeof setInterval>
 let controller: AbortController | undefined
 let serial = 0
@@ -55,7 +62,13 @@ async function retry(id: number) {
   }
 }
 
-watch(selectedStoreId, load)
+watch(totalPages, (pages) => {
+  if (page.value > pages) page.value = pages
+})
+watch(selectedStoreId, () => {
+  page.value = 1
+  load()
+})
 onMounted(() => {
   void load()
   timer = setInterval(() => {
@@ -111,7 +124,7 @@ onUnmounted(() => {
         </thead>
         <tbody>
           <tr
-            v-for="job in jobs"
+            v-for="job in pagedJobs"
             :key="job.id"
           >
             <td>
@@ -193,6 +206,14 @@ onUnmounted(() => {
         </tbody>
       </table>
     </div>
+    <Pagination
+      v-if="jobs.length"
+      v-model:page="page"
+      v-model:size="pageSize"
+      :total="jobs.length"
+      adjustable
+      unit="条记录"
+    />
     <EmptyState
       v-else-if="!loading && !error"
       title="尚无同步记录"

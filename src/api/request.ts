@@ -12,6 +12,57 @@ interface RequestOptions {
 
 export const AUTH_STORAGE_KEY = 'leap-admin-session'
 
+/** Read the credential from storage shared by every tab of this origin. */
+export function getAuthToken(): string {
+  try {
+    const token = localStorage.getItem(AUTH_STORAGE_KEY)
+    if (token) return token
+    const legacyToken = sessionStorage.getItem(AUTH_STORAGE_KEY)
+    if (legacyToken) {
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, legacyToken)
+        sessionStorage.removeItem(AUTH_STORAGE_KEY)
+      } catch {
+        return legacyToken
+      }
+      return legacyToken
+    }
+    return ''
+  } catch {
+    try {
+      return sessionStorage.getItem(AUTH_STORAGE_KEY) || ''
+    } catch {
+      return ''
+    }
+  }
+}
+
+export function setAuthToken(token: string) {
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, token)
+    sessionStorage.removeItem(AUTH_STORAGE_KEY)
+  } catch {
+    try {
+      sessionStorage.setItem(AUTH_STORAGE_KEY, token)
+    } catch {
+      // Storage can be unavailable in restricted contexts.
+    }
+  }
+}
+
+export function clearAuthToken() {
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY)
+  } catch {
+    // Fall through to legacy storage cleanup.
+  }
+  try {
+    sessionStorage.removeItem(AUTH_STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable.
+  }
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const base = import.meta.env.VITE_API_BASE || '/api/v1/wb-admin'
   const response = await fetch(base + path, {
@@ -19,7 +70,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     cache: 'no-store',
     signal: options.signal,
     headers: {
-      Authorization: `Bearer ${sessionStorage.getItem(AUTH_STORAGE_KEY) || ''}`,
+      Authorization: `Bearer ${getAuthToken()}`,
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
     },
     ...(options.body ? { body: JSON.stringify(options.body) } : {}),
@@ -59,7 +110,7 @@ export async function requestDownload(path: string, signal?: AbortSignal) {
   const response = await fetch(base + path, {
     cache: 'no-store',
     signal,
-    headers: { Authorization: `Bearer ${sessionStorage.getItem(AUTH_STORAGE_KEY) || ''}` },
+    headers: { Authorization: `Bearer ${getAuthToken()}` },
   })
   if (response.status === 401) window.dispatchEvent(new Event('leap:unauthorized'))
   if (!response.ok || !response.headers.get('Content-Type')?.includes('application/zip')) {
